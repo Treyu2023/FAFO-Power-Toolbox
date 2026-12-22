@@ -1881,6 +1881,12 @@
             .tool-card h3 { font-size: 16px; }
             .tool-card p { font-size: 14px; }
         }
+        /* S7-W5: closed drawer leaves tab order + hit-testing (after its slide-out); featured blurbs wrap (2-line clamp clipped
+           line 3 with no ellipsis); Advanced sub-folds (Server Watchdog, Servers/launch prefs) start collapsed. */
+        .settings-drawer:not(.open) { visibility: hidden; transition: transform 0.22s ease, visibility 0s linear 0.22s; }
+        #featuredGrid .tool-card p { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; overflow-wrap: anywhere; }
+        #lxAdvancedChrome details.lx-fold { margin-top: 12px; }
+        #lxAdvancedChrome details.lx-fold > #launchPrefsPanel { margin-bottom: 12px; }
 </style>
 </head>
 <body class="lx-split-scroll lx-chrome-compact" data-tb-chrome="off">
@@ -1967,6 +1973,8 @@
         </div>
 <!-- Named servers + Windows startup (prefs under %LOCALAPPDATA%\FAFO\) -->
         <!-- Server Watchdog - keep S1/S2 up + attention reports (ASCII-only labels: no emoji encoding issues) -->
+        <details class="fafo-fold lx-fold" data-fafo-fold="watchdog" data-collapsed-default>
+        <summary>Server Watchdog — S1/S2 monitor, auto-start, bat files</summary>
         <div id="watchdogPanel" class="fafo-panel fafo-sheen" style="margin-top:16px;padding:14px 14px 12px;border-radius:12px;border:1px solid rgba(255,200,0,0.35);background:linear-gradient(135deg,rgba(255,200,0,0.08),rgba(0,243,255,0.05));">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px;">
                 <span class="server-dot off" id="dotWatchdog"></span>
@@ -1988,7 +1996,10 @@
                 | Report: <code>%LOCALAPPDATA%\FAFO\Devices\%COMPUTERNAME%\Reports\</code>
             </p>
         </div>
+        </details>
 
+        <details class="fafo-fold lx-fold" data-fafo-fold="launch-prefs" data-collapsed-default>
+        <summary>Servers — which program needs which (auto-start, Launch with Windows)</summary>
             <div class="get-started animate-in fafo-panel fafo-sheen" id="launchPrefsPanel" style="max-width:780px;margin:0 auto 24px;border-color:rgba(0,243,255,0.28);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <h3 style="color:var(--accent);font-size:15px;">🔌 Servers — which program needs which</h3>
@@ -2058,6 +2069,7 @@
             · Folders: <code>Backups\</code> <code>Logs\</code> <code>Reports\</code> (this PC only)
         </p>
     </div>
+        </details>
         </div>
     </details>
 
@@ -2120,6 +2132,7 @@
             ⌕ Search tools… <kbd>Ctrl K</kbd>
         </button>
         <button class="ui-btn primary" id="btnContinue" style="display:none;" data-tip-title="Continue" data-tip="Reopen the last tool you used on this PC. Shortcut: B from any other tool.">↩ Continue</button>
+        <a class="ui-btn" id="btnPhoneLauncher" href="Phone Launcher.html" data-tip-title="Phone" data-tip="Open the phone field home. Start-Phone-LAN.bat shares it on Wi-Fi with a QR. Same repo — do not fork a phone copy.">📱 Phone</a>
         <button class="ui-btn" id="btnChromeCompact" aria-pressed="true" data-tip-title="Server chrome" data-tip="Collapse the big server / watchdog panels so tiles get the window. Expand anytime. Remembered on this PC.">Servers ▾</button>
         <button class="ui-btn" id="btnSettings" data-tip-title="Settings" data-tip="Shortcuts, recents, visibility, intros, and launcher preferences. Also Ctrl+,">⚙ Settings</button>
         <button class="ui-btn" id="btnGetStarted" data-tip-title="Tutorial" data-tip="Replay the interactive walkthrough or show the quick-start panel above.">🎓 Get Started</button>
@@ -2150,7 +2163,7 @@
 
     <!-- Settings drawer -->
     <div class="settings-backdrop" id="settingsBackdrop" aria-hidden="true"></div>
-    <aside class="settings-drawer" id="settingsDrawer" aria-hidden="true" aria-label="Launcher settings">
+    <aside class="settings-drawer" id="settingsDrawer" role="dialog" aria-hidden="true" aria-label="Launcher settings">
         <header>
             <h2>⚙ Settings</h2>
             <button type="button" class="ui-btn ghost" id="settingsClose" aria-label="Close">✕</button>
@@ -2317,7 +2330,7 @@
 
     <script src="shared/fafo-tile-patterns.js?v=3.5.06"></script>
     <script src="shared/aitoolbox-config.js?v=3.5.06"></script>
-    <script src="shared/aitoolbox-version.js?v=3.5.06"></script>
+    <script src="shared/aitoolbox-version.js?v=3.7.05"></script>
     <script src="shared/aitoolbox-debug.js?v=3.5.06"></script>
     <script src="assets/tool-icons/manifest.js"></script>
     <script src="shared/aitoolbox-core.js?v=3.5.06"></script>
@@ -2334,6 +2347,27 @@
     <script src="private/launcher-private.js"></script>
     <script>
         const TOOLS = [
+            {
+                id: 'mustang',
+                name: 'FAFO Auto Mechanic',
+                desc: 'Shop bay on this PC. Replaces the old Mustang page.',
+                tip: 'Opens FAFO Auto Mechanic (C:\\_Git\\repos\\html\\FAFO-Auto-Tech), not the old Mustang page. Desktop shortcut: FAFO Auto Mechanic. Change its icon from the shortcut Properties, or run Change-FAFO-Auto-Tech-Icon.bat.',
+                path: 'Mustang/launch.html',
+                nativeLaunch: 'fafo-auto-tech',
+                category: 'Garage',
+                emoji: '🚘',
+                featured: true
+            },
+            {
+                id: 'wolven-cloak',
+                name: 'Wolven-cloak',
+                desc: 'Phone GPS routes that stay farther from mapped Flock cameras.',
+                tip: 'Uses this phone’s location services (GPS when the browser allows it) and plans a drive that prefers roads farther from crowdsourced Flock / ALPR pins on OpenStreetMap. Flock cameras on the line show a gold arrow for the mapped facing. Drag a T or M pin to move that turn or merge; the other pins stay. Drive follows this phone in a close heading-up view, with street, satellite, terrain, and elevation shading layers. The phone layout is full or split, and portrait or landscape. A road with no pins is not a clear road. Live GPS needs HTTPS — use GitHub Pages on the phone. Not affiliated with Flock Safety.',
+                path: 'Wolven-cloak.html',
+                category: 'Field',
+                emoji: '🐺',
+                featured: true
+            },
             {
                 id: 'commander-site-console',
                 name: 'Commander Site Console',
@@ -2380,6 +2414,38 @@
                 localOnly: true
             },
             {
+                id: 'phone-launcher',
+                name: 'Phone Launcher',
+                desc: 'Field home for the phone — same repo, no fork',
+                tip: 'Phone home: Phone Assist, punch list, notes, converters, and other browser tools. Same codebase as the PC. Double-click Start-Phone-LAN.bat, scan the QR on the same Wi-Fi, then Chrome → Add to Home screen. Live Commander probes still need the laptop.',
+                path: 'Phone Launcher.html',
+                category: 'Verifone',
+                emoji: '📱',
+                featured: true,
+                offlineOk: true,
+                needsServer: false
+            },
+            {
+                id: 'field-job-ticket',
+                name: 'Field Job Ticket',
+                desc: 'Site visit ticket: arrive/leave, mileage, punch, parts, CSV.',
+                tip: 'One ticket per site visit: arrive and leave, odometer miles, punch lines closed, parts used, and notes. Site list is names only. Saved in this browser. Export a CSV for a date range. Offline — no server required.',
+                path: 'Verifone Tools/Field Job Ticket.html',
+                category: 'Verifone',
+                emoji: '🎫',
+                offlineOk: true
+            },
+            {
+                id: 'parts-bin-counter',
+                name: 'Parts Bin Counter',
+                desc: 'Stock by type, wedge-friendly counts, low-stock print sheet.',
+                tip: 'Local nut and parts counts. Add types yourself, scan a keyboard wedge to add one, and print a low-stock sheet when you reorder by hand. Nothing is ordered automatically.',
+                path: 'Verifone Tools/Parts Bin Counter.html',
+                category: 'Verifone',
+                emoji: '🔩',
+                offlineOk: true
+            },
+            {
                 id: 'setup-configurator',
                 name: 'Setup Configurator',
                 desc: 'Pick modules and build a personal BAT pack (tech / media / full)',
@@ -2397,7 +2463,7 @@
                 desc: 'Suno v5 Title / Lyrics / Style packs — rhyme + kit browser',
                 tip: 'Offline song workbench: idea sparks, rhyme autocomplete, instrument/soundboard tags, copy-ready Title/Lyrics/Style for Suno. Local presets only (CDN0).',
                 path: 'Songforge.html',
-                category: 'Creative',
+                category: 'Music',
                 emoji: '🎵',
                 featured: true,
                 offlineOk: true,
@@ -2626,6 +2692,16 @@
                 offlineOk: true
             },
             {
+                id: 'bid-board',
+                name: 'Bid Board',
+                desc: 'Job bid estimator: labor, material, markup, travel, tax',
+                tip: 'Build a job bid from labor and material line items with markup, travel and sales tax. Saves bids in this browser, JSON export/import, print to PDF. Offline — no server required.',
+                path: 'Accounting Tools and calculators/Bid Board.html',
+                category: 'Finance',
+                emoji: '📝',
+                offlineOk: true
+            },
+            {
                 id: 'reg-qol-tweaks',
                 name: 'Windows REG QoL Tweaks',
                 desc: 'Classic menu, long paths, Explorer speed, show extensions',
@@ -2643,6 +2719,18 @@
                 path: 'Solar System Debris Tracker.html',
                 category: 'Science',
                 emoji: '🪐'
+            },
+            {
+                id: 'neon-ninja-atlas',
+                name: 'Neon Ninja Atlas',
+                desc: 'Global heat maps, census ranks, live weather, and projection sliders',
+                tip: 'Marble-neon atlas of population, GDP, households, birth rates, and per-day rates. Pin countries and rank the rest against them. Sliders project fertility, migration, and growth instantly. Offline baselines from World Bank; weather is live when online.',
+                path: 'Neon Ninja Atlas.html',
+                category: 'Science',
+                emoji: '🥷',
+                featured: true,
+                offlineOk: true,
+                needsServer: false
             },
             {
                 id: 'ghost-device-cleaner',
@@ -2768,11 +2856,21 @@
                 id: 'pc-diagnostics-hud',
                 name: 'PC Diagnostics HUD',
                 desc: 'Interactive scan — bottlenecks & compatibility in plain English',
-                tip: 'Interactive diagnostics scan: components, bottlenecks, and compatibility tips in plain English. Run when builds feel slow or before upgrading parts.',
+                tip: 'Interactive diagnostics scan: components, bottlenecks, and compatibility tips in plain English. Run when builds feel slow or before upgrading parts. Power and phone drain live on Power History.',
                 path: 'System Tools/PC Diagnostics HUD.html',
                 category: 'System',
                 emoji: '🩺',
                 featured: true,
+                needsServer: true
+            },
+            {
+                id: 'power-history',
+                name: 'Power History',
+                desc: 'Laptop battery, desktop busy programs, and Android drain over time',
+                tip: 'Samples this PC and any phone adb can see. Phones get per-app mAh. Laptops get charge history. A desktop with no battery shows which programs were busy, not watt-hours.',
+                path: 'System Tools/Power History.html',
+                category: 'System',
+                emoji: '🔋',
                 needsServer: true
             },
             {
@@ -2826,6 +2924,18 @@
                 emoji: '🔄',
                 featured: true,
                 needsServer: true
+            },
+            {
+                id: 'fafo-match',
+                name: 'FAFO Match',
+                desc: 'Copies and before/after pairs in one pass',
+                tip: 'Drop a folder or scan a path on this PC. Identical files become copies. The same shot becomes a pair even when an upscaler renamed it. Review with a wipe. Replaces bouncing between the duplicate manager, the mismatched-name tool, and the comparator.',
+                path: 'File Tools/FAFO Match.html',
+                category: 'Library',
+                emoji: '🎬',
+                featured: true,
+                needsServer: false,
+                localOnly: true
             },
             {
                 id: 'duplicate-finder',
@@ -2973,7 +3083,7 @@
                 desc: 'Staged prompt builder: phrase pools, weighted stages, polish, vault',
                 tip: 'Build prompts from categories and #tables#, weight each stage, Execute and copy. Polish rewrites; Prompt Vault keeps keepers. Saves in this browser; Export/Import JSON also imports FAFO Progen extension backups. Optional live Ditto group via the toolbox server.',
                 path: 'AI Creator/FAFO Progen.html',
-                category: 'Music',
+                category: 'AI Creator',
                 emoji: '🧬',
                 offlineOk: true
             },
@@ -3005,12 +3115,20 @@
         // Themed pages — group raw tool.category values into fewer, clearer hubs
         const SECTIONS = [
             {
+                id: 'garage',
+                name: 'Garage',
+                emoji: '🚘',
+                color: '#8f1d22',
+                desc: 'FAFO Auto Mechanic, the shop bay on this PC. The old Mustang page is not the app anymore.',
+                categories: ['Garage']
+            },
+            {
                 id: 'verifone',
                 name: 'Verifone & Field',
                 emoji: '⛽',
                 color: '#f59e0b',
-                desc: 'Field tools for Commander / VAPS sites: dossiers, live status probes, phone-assist scripts, pre-reload punch lists, and investor ledger.',
-                categories: ['Verifone']
+                desc: 'Field tools for Commander / VAPS sites, plus Wolven-cloak routes around mapped Flock cameras.',
+                categories: ['Verifone', 'Field']
             },
             {
                 id: 'media',
@@ -3058,7 +3176,7 @@
                 emoji: '⌛',
                 color: '#e8dcc8',
                 desc: 'Suno v6 BUILD studio, lyric shot boards, style bible, prompt queue, and take rack.',
-                categories: ['Music']
+                categories: ['Music', 'AI Creator']
             }
         ];
 
@@ -3321,6 +3439,7 @@
             'commander-console': 'commander-site-console',
             'commander-hud': 'commander-status-hud',
             'phone-assist': 'phone-assist-navigator',
+            'phone-launcher': 'phone-launcher',
             'pre-reload': 'pre-reload-punch-list',
             'typing-trainer': 'typing-assistant-trainer',
             'bloodmoon': 'bloodmoon-survivor',
@@ -3676,7 +3795,8 @@
             if (tool.needsServer) parts.push('Best with ▶ Start Server (S1) for full features.');
             if (tool.offlineOk) parts.push('Works offline in the browser.');
             if (tool.localOnly) parts.push('Local desktop toolbox — not a Chrome Web Store extension.');
-            if (tool.nativeLaunch) parts.push('Launches a Windows desktop helper (UAC may prompt).');
+            if (tool.nativeLaunch === 'fafo-auto-tech') parts.push('Opens FAFO Auto Mechanic. Desktop shortcut: FAFO Auto Mechanic.');
+            else if (tool.nativeLaunch) parts.push('Launches a Windows desktop helper (UAC may prompt).');
             return parts.join('\n');
         }
 
@@ -3871,11 +3991,17 @@
 
                 if (tool.nativeLaunch && window.AIToolboxAPI?.launchLocalTool) {
                     try {
-                        AIToolboxUI.toast('Launching ' + tool.name + '… approve UAC if prompted', 'ok');
+                        AIToolboxUI.toast(
+                            tool.nativeLaunch === 'fafo-auto-tech'
+                                ? 'Opening FAFO Auto Mechanic…'
+                                : ('Launching ' + tool.name + '… approve UAC if prompted'),
+                            'ok'
+                        );
                     } catch (_) { /* ignore */ }
                     try {
                         const r = await AIToolboxAPI.launchLocalTool(tool.nativeLaunch, { action: 'run' });
                         console.info('[Launcher] native launch', tool.id, r);
+                        if (r && r.opened) return;
                         try {
                             let dest = tool.path;
                             if (window.AIToolboxAPI?.isOnline) {
@@ -3889,10 +4015,13 @@
                         console.warn('[Launcher] native launch failed, opening page', ne);
                         try {
                             AIToolboxUI.toast(
-                                tool.name + ': auto-launch failed — use Run on the next page (or Start Server + retry)',
+                                tool.nativeLaunch === 'fafo-auto-tech'
+                                    ? 'FAFO Auto Mechanic did not start from the tile. Use the desktop shortcut, or start the toolbox server and try again.'
+                                    : tool.name + ': auto-launch failed — use Run on the next page (or Start Server + retry)',
                                 'warn'
                             );
                         } catch (_) { /* ignore */ }
+                        if (tool.nativeLaunch === 'fafo-auto-tech') return;
                     }
                 }
 

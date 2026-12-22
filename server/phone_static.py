@@ -33,6 +33,7 @@ EXACT = {
     "Typing Assistant Trainer.html",
     "LetterKey.html",
     "Bloodmoon Survivor.html",
+    "Slop Night Bingo.html",
     "Empire Seed.html",
     "Solar System Debris Tracker.html",
     "Songforge.html",
