@@ -208,8 +208,11 @@
     .arena { display: grid; gap: 12px; }
     .player-wrap[hidden] { display: none; }
     .player-wrap iframe {
-      width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0;
-      border-radius: 12px; background: #000;
+      display: block; width: min(100%, calc(420px * 16 / 9)); aspect-ratio: 16 / 9; height: auto; max-height: 420px;
+      border: 0; border-radius: 12px; background: #000;
+    }
+    #watch.drop {
+      outline: 2px dashed var(--gold); outline-offset: 3px;
     }
     .player-wrap .openyt { color: var(--gold); font-size: 13px; font-weight: 700; }
     body.watching.stage .arena {
@@ -266,6 +269,29 @@
       </div>
     </header>
 
+    <div class="arena" id="arena">
+    <section class="panel watch" id="watch">
+      <h2>WATCH</h2>
+      <p class="hint" id="watchHint">Drop or paste a YouTube link here. The video starts on this page beside the cards.</p>
+      <div class="searches" id="searches"></div>
+      <div class="video-row">
+        <label>YouTube link
+          <input id="videoUrl" type="text" spellcheck="false" autocomplete="off" placeholder="Drop or paste a YouTube link" aria-label="YouTube video link" />
+        </label>
+        <button class="btn primary" id="loadVideo" type="button">Play here</button>
+        <button class="btn" id="clearVideo" type="button">Clear video</button>
+      </div>
+      <div class="scales">
+        <label>Video size <input id="videoScale" type="range" min="32" max="68" value="46" /></label>
+        <label>Card size <input id="cardScale" type="range" min="70" max="150" value="100" /></label>
+      </div>
+      <div class="player-wrap" id="playerWrap" hidden>
+        <iframe id="player" title="Watch-along video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <p class="hint" id="playerNote">If this upload blocks embedding, open it on YouTube or pick another video from the search.</p>
+        <a class="openyt" id="openYt" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+      </div>
+    </section>
+
     <section class="panel" id="setup">
       <h2>TABLE SETUP</h2>
       <div class="seats" id="seatPick" role="group" aria-label="Players at the table">
@@ -292,29 +318,6 @@
       <p class="hint" id="setupHint">Each seat gets a different card from the same genre. Today’s table stays the same for that genre and UTC date.</p>
     </section>
 
-    <div class="arena" id="arena">
-    <section class="panel watch" id="watch">
-      <h2>WATCH</h2>
-      <p class="hint" id="watchHint">Genre searches open on YouTube. Paste the video you pick and it plays here beside the cards.</p>
-      <div class="searches" id="searches"></div>
-      <div class="video-row">
-        <label>YouTube link
-          <input id="videoUrl" type="text" spellcheck="false" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube video link" />
-        </label>
-        <button class="btn primary" id="loadVideo" type="button">Play here</button>
-        <button class="btn" id="clearVideo" type="button">Clear video</button>
-      </div>
-      <div class="scales">
-        <label>Video size <input id="videoScale" type="range" min="32" max="68" value="46" /></label>
-        <label>Card size <input id="cardScale" type="range" min="70" max="150" value="100" /></label>
-      </div>
-      <div class="player-wrap" id="playerWrap" hidden>
-        <iframe id="player" title="Watch-along video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        <p class="hint" id="playerNote">If the player stays blank, that upload does not allow embedding. Open it on YouTube or pick another video.</p>
-        <a class="openyt" id="openYt" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
-      </div>
-    </section>
-
     <section id="play" hidden>
       <div class="score" id="score"></div>
       <div class="table" id="table"></div>
@@ -329,7 +332,7 @@
         <summary>How the table works</summary>
         <ol>
           <li>Pick 1, 2, or 3 players and a genre, then deal. Every seat stays on screen.</li>
-          <li>Open a genre search on YouTube, paste the video link, and press Play here. The video stays beside the cards.</li>
+          <li>Open a genre search on YouTube, then drop or paste the video link into the watch box. The video starts on this page.</li>
           <li>Use Video size and Card size so everyone can see both. Tap a square on your own card when that bit happens. The center is already stamped.</li>
           <li>A dashed square means that card is one stamp from a line. Five in a row, including a diagonal, is bingo.</li>
           <li>The first bingo takes the round. Keep playing for more lines or a blackout. New round deals fresh cards and keeps the win count.</li>
@@ -1063,6 +1066,10 @@
     if (youtubeId("https://www.youtube.com/embed/jNQXAC9IVRw") !== "jNQXAC9IVRw") problems.push("embed url");
     if (youtubeId("javascript:alert(1)") !== "") problems.push("bad url");
     if (youtubeId("https://example.com/watch?v=jNQXAC9IVRw") !== "") problems.push("foreign url");
+    if (youtubeId("Me at the zoo https://www.youtube.com/watch?v=jNQXAC9IVRw") !== "jNQXAC9IVRw") problems.push("titled url");
+    if (youtubeId("youtube.com/watch?v=jNQXAC9IVRw") !== "jNQXAC9IVRw") problems.push("bare host");
+    if (youtubeId("https://youtu.be/jNQXAC9IVRw?si=abc123") !== "jNQXAC9IVRw") problems.push("share url");
+    if (youtubeId('<a href="https://www.youtube.com/watch?v=jNQXAC9IVRw">zoo</a>') !== "jNQXAC9IVRw") problems.push("html url");
     return problems;
   }
 
@@ -1090,7 +1097,15 @@
   };
 
   function youtubeId(raw) {
-    var s = String(raw || "").trim();
+    var s = String(raw || "").replace(/\u00a0/g, " ").trim();
+    if (!s) return "";
+    var href = s.match(/https?:\/\/[^\s"'<>]+/i);
+    if (href) s = href[0];
+    else {
+      var bare = s.match(/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\/[^\s"'<>]+/i);
+      if (bare) s = "https://" + bare[0];
+    }
+    s = s.replace(/[),.;]+$/, "");
     if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
     var url;
     try { url = new URL(s); } catch (e) { return ""; }
@@ -1105,7 +1120,13 @@
         if (parts[0] === "embed" || parts[0] === "shorts" || parts[0] === "live" || parts[0] === "v") id = parts[1] || "";
       }
     }
+    id = String(id || "").replace(/[^A-Za-z0-9_-].*$/, "");
     return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+  }
+
+  function dropText(transfer) {
+    if (!transfer) return "";
+    return transfer.getData("text/uri-list") || transfer.getData("text/plain") || transfer.getData("text/html") || "";
   }
 
   function searchUrl(query) {
@@ -1138,6 +1159,76 @@
     return youtubeId(id || "");
   }
 
+  var ytPlayer = null;
+  var boundId = "";
+  var pendingAutoplay = false;
+
+  function embedSrc(id) {
+    return "https://www.youtube.com/embed/" + id +
+      "?rel=0&enablejsapi=1&playsinline=1&origin=" + encodeURIComponent(location.origin);
+  }
+
+  function notePlayer(text) {
+    if ($("playerNote")) $("playerNote").textContent = text;
+  }
+
+  function onPlayerError(event) {
+    var code = event && event.data;
+    if (code === 101 || code === 150) {
+      notePlayer("This upload does not allow playback on other pages. Open it on YouTube, or pick another video from the search.");
+    } else if (code === 100) {
+      notePlayer("That video is private or missing. Pick another link from the search.");
+    } else {
+      notePlayer("YouTube would not start this video here. Open it on YouTube or try another link.");
+    }
+  }
+
+  function bindPlayer(id) {
+    var frame = $("player");
+    var src = embedSrc(id);
+    if (boundId === id && frame.getAttribute("src") === src) {
+      if (pendingAutoplay && ytPlayer && ytPlayer.playVideo) {
+        ytPlayer.playVideo();
+        pendingAutoplay = false;
+      }
+      return;
+    }
+    boundId = id;
+    ytPlayer = null;
+    frame.setAttribute("src", src);
+    function attach() {
+      if (!window.YT || !window.YT.Player || !$("player") || boundId !== id) return;
+      try {
+        ytPlayer = new YT.Player("player", {
+          events: {
+            onReady: function (ev) {
+              notePlayer("Stamp your own squares when that bit happens.");
+              if (pendingAutoplay && ev.target && ev.target.playVideo) ev.target.playVideo();
+              pendingAutoplay = false;
+            },
+            onError: onPlayerError
+          }
+        });
+      } catch (e) {
+        ytPlayer = null;
+      }
+    }
+    if (window.YT && window.YT.Player) attach();
+    else {
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === "function") prev();
+        attach();
+      };
+      if (!document.getElementById("ytapi")) {
+        var script = document.createElement("script");
+        script.id = "ytapi";
+        script.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(script);
+      }
+    }
+  }
+
   function paintWatch() {
     var g = currentGenre();
     var host = $("searches");
@@ -1157,12 +1248,13 @@
     var wrap = $("playerWrap");
     var frame = $("player");
     if (id) {
-      var src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0";
-      if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
       $("openYt").href = "https://www.youtube.com/watch?v=" + id;
       wrap.hidden = false;
       document.body.classList.add("watching");
+      bindPlayer(id);
     } else {
+      ytPlayer = null;
+      boundId = "";
       frame.removeAttribute("src");
       wrap.hidden = true;
       document.body.classList.remove("watching");
@@ -1170,24 +1262,34 @@
     applyScales();
   }
 
-  function loadVideoFromField() {
-    var id = youtubeId($("videoUrl").value);
-    if (!id) {
-      $("watchHint").textContent = "Paste a YouTube link, like https://www.youtube.com/watch?v=…";
-      return;
-    }
+  function loadVideoId(id, raw) {
     watch.videoByGenre[state.genreId] = id;
+    $("videoUrl").value = raw || ("https://www.youtube.com/watch?v=" + id);
     $("videoUrl").dataset.draft = "";
-    $("watchHint").textContent = "Playing beside the cards. Stamp your own squares when that bit happens.";
+    $("watchHint").textContent = "Starting the video. Stamp your own squares when that bit happens.";
+    notePlayer("Starting the video.");
+    pendingAutoplay = true;
     saveWatch();
     paintWatch();
+    if ($("playerWrap").scrollIntoView) $("playerWrap").scrollIntoView({ block: "nearest" });
+  }
+
+  function loadVideoFromField() {
+    var raw = $("videoUrl").value;
+    var id = youtubeId(raw);
+    if (!id) {
+      $("watchHint").textContent = "Drop or paste a YouTube video link. A search page link will not play.";
+      return;
+    }
+    loadVideoId(id, "https://www.youtube.com/watch?v=" + id);
   }
 
   function clearVideo() {
     delete watch.videoByGenre[state.genreId];
     $("videoUrl").value = "";
     $("videoUrl").dataset.draft = "";
-    $("watchHint").textContent = "Genre searches open on YouTube. Paste the video you pick and it plays here beside the cards.";
+    pendingAutoplay = false;
+    $("watchHint").textContent = "Drop or paste a YouTube link here. The video starts on this page beside the cards.";
     saveWatch();
     paintWatch();
   }
@@ -1751,6 +1853,43 @@
     });
     $("videoUrl").addEventListener("input", function () {
       $("videoUrl").dataset.draft = $("videoUrl").value;
+    });
+    $("videoUrl").addEventListener("paste", function (e) {
+      var text = e.clipboardData ? e.clipboardData.getData("text") : "";
+      var id = youtubeId(text);
+      if (!id) return;
+      e.preventDefault();
+      loadVideoId(id);
+    });
+    function allowDrop(e) {
+      if (!e.dataTransfer) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+      $("watch").classList.add("drop");
+    }
+    function leaveDrop() { $("watch").classList.remove("drop"); }
+    function takeDrop(e) {
+      var id = youtubeId(dropText(e.dataTransfer));
+      $("watch").classList.remove("drop");
+      if (!id) return;
+      e.preventDefault();
+      loadVideoId(id);
+    }
+    ["dragenter", "dragover"].forEach(function (name) {
+      $("watch").addEventListener(name, allowDrop);
+      $("videoUrl").addEventListener(name, allowDrop);
+    });
+    $("watch").addEventListener("dragleave", leaveDrop);
+    $("watch").addEventListener("drop", takeDrop);
+    $("videoUrl").addEventListener("drop", takeDrop);
+    document.addEventListener("dragover", function (e) {
+      if (youtubeId(dropText(e.dataTransfer))) e.preventDefault();
+    });
+    document.addEventListener("drop", function (e) {
+      var id = youtubeId(dropText(e.dataTransfer));
+      if (!id) return;
+      e.preventDefault();
+      loadVideoId(id);
     });
     $("clearVideo").addEventListener("click", clearVideo);
     $("videoScale").addEventListener("input", function () {
