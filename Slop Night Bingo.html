@@ -39,6 +39,7 @@
       background: rgba(0, 0, 0, 0.55);
     }
     .app { max-width: 1480px; margin: 0 auto; padding: 48px 14px 36px; }
+    body.watching .app { max-width: none; }
     .top {
       display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between;
       margin-bottom: 12px;
@@ -126,7 +127,7 @@
     }
     .cell {
       position: relative;
-      min-height: 84px;
+      min-height: calc(var(--cell-min, 84px) * var(--card-scale, 1));
       border: 1px solid var(--line);
       border-radius: 10px;
       background: rgba(8, 12, 20, 0.88);
@@ -135,7 +136,7 @@
       text-align: center;
       touch-action: manipulation;
     }
-    .cell .tx { font-size: clamp(10px, 1.1vw, 13px); font-weight: 700; }
+    .cell .tx { font-size: calc(clamp(10px, 1.1vw, 13px) * var(--card-scale, 1)); font-weight: 700; }
     .cell .lane {
       font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
     }
@@ -188,14 +189,45 @@
     }
     body.stage .lede, body.stage .setup-extra { display: none; }
     body.stage h1 { font-size: 1.3rem; }
+    .watch { margin: 0 0 12px; }
+    .searches { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+    .searches a {
+      color: var(--text); text-decoration: none; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .video-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+    .video-row label { flex: 1 1 240px; color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+    .video-row input[type="text"] {
+      background: #0c1018; border: 1px solid var(--line); border-radius: 8px;
+      padding: 8px; color: var(--text); width: 100%;
+    }
+    .scales { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+    .scales label { color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 4px; min-width: 180px; flex: 1; }
+    .scales input { width: 100%; }
+    .arena { display: grid; gap: 12px; }
+    .player-wrap[hidden] { display: none; }
+    .player-wrap iframe {
+      width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0;
+      border-radius: 12px; background: #000;
+    }
+    .player-wrap .openyt { color: var(--gold); font-size: 13px; font-weight: 700; }
+    body.watching.stage .arena {
+      grid-template-columns: minmax(260px, calc(var(--video-share, 46) * 1%)) minmax(280px, 1fr);
+      align-items: start;
+    }
+    body.watching.stage .watch { margin: 0; }
     @media (min-width: 900px) {
       .table[data-seats="2"] { grid-template-columns: 1fr 1fr; }
       .table[data-seats="3"] { grid-template-columns: 1fr 1fr 1fr; }
-      .table[data-seats="3"] .cell { min-height: 68px; }
-      .table[data-seats="2"] .cell { min-height: 74px; }
+      .table[data-seats="3"] .cell { --cell-min: 68px; }
+      .table[data-seats="2"] .cell { --cell-min: 74px; }
+    }
+    @media (max-width: 1100px) {
+      body.watching.stage .arena { grid-template-columns: 1fr; }
     }
     @media (max-width: 720px) {
-      .cell { min-height: 72px; }
+      .cell { --cell-min: 72px; }
       a.back { position: static; display: inline-block; margin: 10px 0 0 12px; }
       .app { padding-top: 12px; }
     }
@@ -225,7 +257,7 @@
       <div>
         <p class="kicker">FAFO watch-along table</p>
         <h1>SLOP NIGHT BINGO</h1>
-        <p class="lede">Seat up to three players on one screen. Each person gets a card, stamps their own squares, and the first line wins the round.</p>
+        <p class="lede">Seat up to three players on one screen. Play a YouTube video beside the cards, stamp hits as they happen, and let the first line win the round.</p>
       </div>
       <div class="top-actions">
         <button class="btn" id="setupBtn" type="button">Table setup</button>
@@ -260,6 +292,29 @@
       <p class="hint" id="setupHint">Each seat gets a different card from the same genre. Today’s table stays the same for that genre and UTC date.</p>
     </section>
 
+    <div class="arena" id="arena">
+    <section class="panel watch" id="watch">
+      <h2>WATCH</h2>
+      <p class="hint" id="watchHint">Genre searches open on YouTube. Paste the video you pick and it plays here beside the cards.</p>
+      <div class="searches" id="searches"></div>
+      <div class="video-row">
+        <label>YouTube link
+          <input id="videoUrl" type="text" spellcheck="false" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube video link" />
+        </label>
+        <button class="btn primary" id="loadVideo" type="button">Play here</button>
+        <button class="btn" id="clearVideo" type="button">Clear video</button>
+      </div>
+      <div class="scales">
+        <label>Video size <input id="videoScale" type="range" min="32" max="68" value="46" /></label>
+        <label>Card size <input id="cardScale" type="range" min="70" max="150" value="100" /></label>
+      </div>
+      <div class="player-wrap" id="playerWrap" hidden>
+        <iframe id="player" title="Watch-along video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <p class="hint" id="playerNote">If the player stays blank, that upload does not allow embedding. Open it on YouTube or pick another video.</p>
+        <a class="openyt" id="openYt" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+      </div>
+    </section>
+
     <section id="play" hidden>
       <div class="score" id="score"></div>
       <div class="table" id="table"></div>
@@ -274,7 +329,8 @@
         <summary>How the table works</summary>
         <ol>
           <li>Pick 1, 2, or 3 players and a genre, then deal. Every seat stays on screen.</li>
-          <li>Watch the video. Tap a square on your own card when that bit happens. The center is already stamped.</li>
+          <li>Open a genre search on YouTube, paste the video link, and press Play here. The video stays beside the cards.</li>
+          <li>Use Video size and Card size so everyone can see both. Tap a square on your own card when that bit happens. The center is already stamped.</li>
           <li>A dashed square means that card is one stamp from a line. Five in a row, including a diagonal, is bingo.</li>
           <li>The first bingo takes the round. Keep playing for more lines or a blackout. New round deals fresh cards and keeps the win count.</li>
         </ol>
@@ -282,6 +338,7 @@
         <p>Keys: D deal, T today’s table, N new round, F fullscreen, P print. A code looks like <span id="sampleCode">COP-00000000</span>.</p>
       </details>
     </section>
+    </div>
   </div>
   <p class="sr" id="live" aria-live="polite"></p>
   <div class="callout noprint" id="callout" hidden>
@@ -310,6 +367,7 @@
       id: "cop", code: "COP", name: "Cop Slop", emoji: "🚔", accent: "#ff4d6d",
       blurb: "Bodycam stops and the same six sentences.",
       freeNote: "Camera was already rolling",
+      searches: ["bodycam traffic stop", "police bodycam footage", "cop watch full episode"],
       pool: withIds([
         ["“I know my rights”", "line", "law"],
         ["“Am I being detained?”", "line", "law"],
@@ -352,6 +410,7 @@
       id: "food", code: "FOOD", name: "Food Slop", emoji: "🍔", accent: "#ffb020",
       blurb: "Mukbangs, secret menus, and a cheese pull.",
       freeNote: "The order already arrived",
+      searches: ["mukbang", "food review viral restaurant", "street food tour"],
       pool: withIds([
         ["“You have to try this”", "line", "hype"],
         ["“Worth the hype?”", "line", "hype"],
@@ -394,6 +453,7 @@
       id: "react", code: "REACT", name: "Reaction Cam", emoji: "😮", accent: "#c084fc",
       blurb: "Facecam, a rewind, and a sponsor mid-scream.",
       freeNote: "The video was already playing",
+      searches: ["reaction video facecam", "first time watching reaction", "reacting to viral clip"],
       pool: withIds([
         ["“Pause.”", "line"],
         ["“NO WAY”", "line", "shock"],
@@ -436,6 +496,7 @@
       id: "crime", code: "CRIME", name: "True Crime Voice", emoji: "🕯️", accent: "#f87171",
       blurb: "A whisper, a red circle, and part one of seven.",
       freeNote: "The case was already cold",
+      searches: ["true crime documentary", "unsolved case explained", "true crime storytime"],
       pool: withIds([
         ["“Then everything changed”", "line"],
         ["“What the police missed”", "line"],
@@ -478,6 +539,7 @@
       id: "vlog", code: "VLOG", name: "Day In The Life", emoji: "☀️", accent: "#f9a8d4",
       blurb: "5 a.m., a matcha, and a link in bio.",
       freeNote: "The alarm already rang",
+      searches: ["day in the life vlog", "what i eat in a day", "get ready with me morning routine"],
       pool: withIds([
         ["“Come with me”", "line"],
         ["“No thoughts, just vibes”", "line"],
@@ -520,6 +582,7 @@
       id: "haul", code: "HAUL", name: "Unbox & Haul", emoji: "📦", accent: "#34d399",
       blurb: "Tissue paper, a code, and a return pile.",
       freeNote: "The box was already open",
+      searches: ["unboxing haul", "clothing haul try on", "amazon haul"],
       pool: withIds([
         ["“I spent how much?”", "line", "money"],
         ["“Run, don’t walk”", "line"],
@@ -562,6 +625,7 @@
       id: "rage", code: "RAGE", name: "Gaming Rage", emoji: "🎮", accent: "#fb7185",
       blurb: "One more game, a headset, and LAG.",
       freeNote: "The queue already popped",
+      searches: ["gaming rage compilation", "gamer freakout", "rage quit funny moments"],
       pool: withIds([
         ["“This game is broken”", "line"],
         ["“LAG”", "line"],
@@ -604,6 +668,7 @@
       id: "prank", code: "PRANK", name: "Street Prank", emoji: "🎤", accent: "#facc15",
       blurb: "Hidden camera, a van, and “it’s just a prank.”",
       freeNote: "The camera was already hidden",
+      searches: ["street prank", "hidden camera prank", "public prank compilation"],
       pool: withIds([
         ["“It’s just a prank”", "line"],
         ["“Wait for it”", "line"],
@@ -646,6 +711,7 @@
       id: "house", code: "HOUSE", name: "House Tour", emoji: "🏠", accent: "#38bdf8",
       blurb: "Open concept, a bowl of lemons, and the price later.",
       freeNote: "The lockbox already opened",
+      searches: ["house tour", "luxury home tour", "apartment tour walkthrough"],
       pool: withIds([
         ["“As you can see”", "line", "agent"],
         ["“Priced to sell”", "line"],
@@ -688,6 +754,7 @@
       id: "drama", code: "DRAMA", name: "Drama Tea", emoji: "🍵", accent: "#e879f9",
       blurb: "Receipts, a ring light, and part two.",
       freeNote: "The notes app was already open",
+      searches: ["drama storytime", "influencer drama explained", "tea spill storytime"],
       pool: withIds([
         ["“I wasn’t going to say this”", "line"],
         ["“I’m done being nice”", "line"],
@@ -927,6 +994,7 @@
     var problems = [];
     GENRES.forEach(function (g) {
       if (g.pool.length !== 35) problems.push(g.id + " pool " + g.pool.length);
+      if (!g.searches || g.searches.length < 3) problems.push(g.id + " searches");
       var lanes = {};
       var texts = {};
       var ids = {};
@@ -989,6 +1057,12 @@
       if (codes[g.code]) problems.push("dup code " + g.code);
       codes[g.code] = true;
     });
+    if (youtubeId("https://www.youtube.com/watch?v=jNQXAC9IVRw") !== "jNQXAC9IVRw") problems.push("watch url");
+    if (youtubeId("https://youtu.be/jNQXAC9IVRw") !== "jNQXAC9IVRw") problems.push("short url");
+    if (youtubeId("https://www.youtube.com/shorts/jNQXAC9IVRw") !== "jNQXAC9IVRw") problems.push("shorts url");
+    if (youtubeId("https://www.youtube.com/embed/jNQXAC9IVRw") !== "jNQXAC9IVRw") problems.push("embed url");
+    if (youtubeId("javascript:alert(1)") !== "") problems.push("bad url");
+    if (youtubeId("https://example.com/watch?v=jNQXAC9IVRw") !== "") problems.push("foreign url");
     return problems;
   }
 
@@ -1008,6 +1082,115 @@
       { name: "Player 3", seed: null, board: null, seenLines: 0, wins: 0, wonRound: false, undo: null }
     ]
   };
+
+  var watch = {
+    videoByGenre: {},
+    videoScale: 46,
+    cardScale: 100
+  };
+
+  function youtubeId(raw) {
+    var s = String(raw || "").trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    var url;
+    try { url = new URL(s); } catch (e) { return ""; }
+    var host = url.hostname.replace(/^www\./, "").replace(/^m\./, "");
+    var id = "";
+    if (host === "youtu.be") {
+      id = url.pathname.split("/").filter(Boolean)[0] || "";
+    } else if (host === "youtube.com" || host === "youtube-nocookie.com" || host === "music.youtube.com") {
+      id = url.searchParams.get("v") || "";
+      if (!id) {
+        var parts = url.pathname.split("/").filter(Boolean);
+        if (parts[0] === "embed" || parts[0] === "shorts" || parts[0] === "live" || parts[0] === "v") id = parts[1] || "";
+      }
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+  }
+
+  function searchUrl(query) {
+    return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query);
+  }
+
+  function saveWatch() {
+    storeSet("slopnight.watch.v1", JSON.stringify(watch));
+  }
+
+  function loadWatch() {
+    try {
+      var saved = JSON.parse(storeGet("slopnight.watch.v1") || "null");
+      if (!saved || typeof saved !== "object") return;
+      if (saved.videoByGenre && typeof saved.videoByGenre === "object") watch.videoByGenre = saved.videoByGenre;
+      if (isFinite(saved.videoScale)) watch.videoScale = Math.max(32, Math.min(68, Number(saved.videoScale)));
+      if (isFinite(saved.cardScale)) watch.cardScale = Math.max(70, Math.min(150, Number(saved.cardScale)));
+    } catch (e) { /* ignore bad watch prefs */ }
+  }
+
+  function applyScales() {
+    document.documentElement.style.setProperty("--video-share", String(watch.videoScale));
+    document.documentElement.style.setProperty("--card-scale", String(watch.cardScale / 100));
+    if ($("videoScale")) $("videoScale").value = String(watch.videoScale);
+    if ($("cardScale")) $("cardScale").value = String(watch.cardScale);
+  }
+
+  function currentVideoId() {
+    var id = watch.videoByGenre[state.genreId];
+    return youtubeId(id || "");
+  }
+
+  function paintWatch() {
+    var g = currentGenre();
+    var host = $("searches");
+    host.innerHTML = "";
+    (g.searches || []).forEach(function (query) {
+      var a = document.createElement("a");
+      a.href = searchUrl(query);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = query;
+      host.appendChild(a);
+    });
+    var id = currentVideoId();
+    if (document.activeElement !== $("videoUrl")) {
+      $("videoUrl").value = id ? ("https://www.youtube.com/watch?v=" + id) : ($("videoUrl").dataset.draft || "");
+    }
+    var wrap = $("playerWrap");
+    var frame = $("player");
+    if (id) {
+      var src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0";
+      if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+      $("openYt").href = "https://www.youtube.com/watch?v=" + id;
+      wrap.hidden = false;
+      document.body.classList.add("watching");
+    } else {
+      frame.removeAttribute("src");
+      wrap.hidden = true;
+      document.body.classList.remove("watching");
+    }
+    applyScales();
+  }
+
+  function loadVideoFromField() {
+    var id = youtubeId($("videoUrl").value);
+    if (!id) {
+      $("watchHint").textContent = "Paste a YouTube link, like https://www.youtube.com/watch?v=…";
+      return;
+    }
+    watch.videoByGenre[state.genreId] = id;
+    $("videoUrl").dataset.draft = "";
+    $("watchHint").textContent = "Playing beside the cards. Stamp your own squares when that bit happens.";
+    saveWatch();
+    paintWatch();
+  }
+
+  function clearVideo() {
+    delete watch.videoByGenre[state.genreId];
+    $("videoUrl").value = "";
+    $("videoUrl").dataset.draft = "";
+    $("watchHint").textContent = "Genre searches open on YouTube. Paste the video you pick and it plays here beside the cards.";
+    saveWatch();
+    paintWatch();
+  }
 
   function genreById(id) {
     var i;
@@ -1398,6 +1581,7 @@
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
     $("lanes").checked = state.showLanes;
+    paintWatch();
   }
 
   function paintPlay() {
@@ -1505,6 +1689,8 @@
   function boot() {
     if (/Phone Launcher/i.test(document.referrer || "")) $("back").href = "Phone Launcher.html";
     state.showLanes = storeGet("slopnight.lanes") === "1";
+    loadWatch();
+    applyScales();
     var host = $("genres");
     GENRES.forEach(function (g) {
       var b = document.createElement("button");
@@ -1558,6 +1744,24 @@
       quiet();
       saveTable();
       paintPlay();
+    });
+    $("loadVideo").addEventListener("click", loadVideoFromField);
+    $("videoUrl").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") loadVideoFromField();
+    });
+    $("videoUrl").addEventListener("input", function () {
+      $("videoUrl").dataset.draft = $("videoUrl").value;
+    });
+    $("clearVideo").addEventListener("click", clearVideo);
+    $("videoScale").addEventListener("input", function () {
+      watch.videoScale = Number($("videoScale").value) || 46;
+      applyScales();
+      saveWatch();
+    });
+    $("cardScale").addEventListener("input", function () {
+      watch.cardScale = Number($("cardScale").value) || 100;
+      applyScales();
+      saveWatch();
     });
     $("loadBtn").addEventListener("click", function () { openCode($("code").value); });
     $("code").addEventListener("keydown", function (e) {

@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<!-- Snapshots: newest 5 copies of THIS file live in snapshots/Slop Night Bingo.html/ (per app, not a global pool). Never leave .bak next to the live tool. See snapshots/README.md -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Slop Night Bingo</title>
+  <style>
+    :root {
+      --bg: #070910;
+      --panel: rgba(12, 16, 28, 0.94);
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #f4f7fb;
+      --muted: #9aa6b8;
+      --accent: #ff4d6d;
+      --gold: #ffd76a;
+      --ok: #5eead4;
+      --seat: #ff4d6d;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      font: 15px/1.4 "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse at 12% -10%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 46%),
+        radial-gradient(ellipse at 100% 100%, rgba(56, 189, 248, 0.16), transparent 42%),
+        var(--bg);
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    a.back {
+      position: fixed; top: 10px; left: 12px; z-index: 20;
+      color: var(--text); text-decoration: none; font-size: 12px; font-weight: 700;
+      padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+      background: rgba(0, 0, 0, 0.55);
+    }
+    .app { max-width: 1480px; margin: 0 auto; padding: 48px 14px 36px; }
+    .top {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .kicker {
+      margin: 0; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--gold); font-size: 11px; font-weight: 700;
+    }
+    h1 {
+      margin: 4px 0 0; font-size: clamp(1.5rem, 4vw, 2.4rem); letter-spacing: 0.08em;
+      line-height: 1.05;
+    }
+    .lede { margin: 6px 0 0; max-width: 640px; color: var(--muted); font-size: 14px; }
+    .top-actions, .bar, .seat-actions {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .genres {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0;
+    }
+    .genre {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      min-width: 124px; text-align: left;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35); padding: 8px 10px;
+    }
+    .genre .em { font-size: 18px; line-height: 1; }
+    .genre .nm { font-size: 13px; font-weight: 700; }
+    .genre.sel {
+      border-color: var(--chip, var(--accent));
+      box-shadow: 0 0 0 1px var(--chip, var(--accent));
+      background: color-mix(in srgb, var(--chip, var(--accent)) 16%, rgba(0, 0, 0, 0.45));
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+      padding: 14px;
+    }
+    .panel h2 { margin: 0 0 8px; font-size: 14px; letter-spacing: 0.08em; color: var(--gold); }
+    .seats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .seats button, .btn {
+      border: 1px solid var(--line); border-radius: 10px;
+      background: rgba(0, 0, 0, 0.4); padding: 8px 12px; font-weight: 700;
+    }
+    .seats button.sel, .btn.primary {
+      border-color: color-mix(in srgb, var(--accent) 70%, white);
+      background: color-mix(in srgb, var(--accent) 22%, #120810);
+    }
+    .names { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .names label, .pack, .code { color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+    .names input, .pack select, .code input, .code select {
+      background: #0c1018; border: 1px solid var(--line); border-radius: 8px;
+      padding: 8px; color: var(--text);
+    }
+    .code input { width: 148px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+    .score {
+      display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      margin: 8px 0 12px;
+    }
+    .score article {
+      border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border-left: 4px solid var(--seat, var(--accent));
+    }
+    .score strong { display: block; }
+    .score span { color: var(--muted); font-size: 12px; }
+    .score .away { color: var(--gold); }
+    .table { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    .seat {
+      border: 1px solid var(--line); border-radius: 16px; padding: 10px;
+      background: rgba(0, 0, 0, 0.28);
+      border-top: 3px solid var(--seat, var(--accent));
+    }
+    .seat header {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+      margin-bottom: 8px;
+    }
+    .seat h2 { margin: 0; font-size: 16px; }
+    .seat .sub { color: var(--muted); font-size: 12px; }
+    .letters, .board {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    }
+    .letters {
+      margin-bottom: 4px; font-weight: 800; letter-spacing: 0.12em;
+      text-align: center; color: var(--gold); font-size: 12px;
+    }
+    .cell {
+      position: relative;
+      min-height: 84px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(8, 12, 20, 0.88);
+      padding: 6px 4px 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      text-align: center;
+      touch-action: manipulation;
+    }
+    .cell .tx { font-size: clamp(10px, 1.1vw, 13px); font-weight: 700; }
+    .cell .lane {
+      font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    }
+    .cell.free {
+      background: color-mix(in srgb, var(--seat, var(--accent)) 24%, #120810);
+      border-color: color-mix(in srgb, var(--seat, var(--accent)) 65%, white);
+    }
+    .cell.free .tx { letter-spacing: 0.16em; font-size: 16px; }
+    .cell .note { font-size: 10px; color: var(--muted); }
+    .cell.on {
+      background: color-mix(in srgb, var(--seat, var(--accent)) 30%, #14080e);
+      border-color: var(--seat, var(--accent));
+    }
+    .cell.on::after {
+      content: "";
+      position: absolute; width: 42px; height: 42px;
+      border: 3px solid var(--gold); border-radius: 50%;
+      transform: rotate(-16deg);
+      box-shadow: inset 0 0 0 2px rgba(255, 215, 106, 0.45);
+      pointer-events: none;
+    }
+    .cell.win { box-shadow: inset 0 0 0 2px var(--gold); }
+    .cell.hot { outline: 2px dashed var(--gold); outline-offset: -3px; }
+    .how {
+      margin: 14px 0 0;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    }
+    .how summary { cursor: pointer; font-weight: 700; color: var(--gold); }
+    .how p, .how li { color: #d5dde8; font-size: 13px; }
+    .how ol { margin: 8px 0 0; padding-left: 18px; }
+    .callout[hidden] { display: none; }
+    .callout {
+      position: fixed; inset: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.62); padding: 16px;
+    }
+    .callout .card {
+      width: min(420px, 100%);
+      background: #120810; border: 1px solid var(--gold); border-radius: 16px;
+      padding: 22px 18px; text-align: center;
+      box-shadow: 0 0 40px rgba(255, 215, 106, 0.25);
+    }
+    .callout h2 { margin: 0; letter-spacing: 0.18em; font-size: 40px; color: var(--gold); }
+    .sr {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+    }
+    #printRoot { display: none; }
+    #selftest, #booterr {
+      margin: 8px; padding: 8px; background: #111; color: var(--ok); white-space: pre-wrap;
+    }
+    body.stage .lede, body.stage .setup-extra { display: none; }
+    body.stage h1 { font-size: 1.3rem; }
+    @media (min-width: 900px) {
+      .table[data-seats="2"] { grid-template-columns: 1fr 1fr; }
+      .table[data-seats="3"] { grid-template-columns: 1fr 1fr 1fr; }
+      .table[data-seats="3"] .cell { min-height: 68px; }
+      .table[data-seats="2"] .cell { min-height: 74px; }
+    }
+    @media (max-width: 720px) {
+      .cell { min-height: 72px; }
+      a.back { position: static; display: inline-block; margin: 10px 0 0 12px; }
+      .app { padding-top: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cell.on::after { transform: none; }
+    }
+    @media print {
+      body { background: white; color: black; }
+      .noprint { display: none !important; }
+      #printRoot { display: block; }
+      .print-card { break-inside: avoid; page-break-inside: avoid; margin: 0 0 18px; }
+      .print-card h2 { font-size: 16px; margin: 0 0 4px; }
+      .print-card p { margin: 0 0 6px; font-size: 12px; }
+      .print-grid { width: 100%; border-collapse: collapse; }
+      .print-grid th, .print-grid td {
+        border: 1.5px solid #111; text-align: center; vertical-align: middle;
+        width: 20%; height: 78px; font-size: 11px; padding: 4px;
+      }
+      .print-grid th { height: 22px; letter-spacing: 0.12em; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back noprint" id="back" href="Toolbox Launcher.html">← Launcher</a>
+  <div class="app noprint">
+    <header class="top">
+      <div>
+        <p class="kicker">FAFO watch-along table</p>
+        <h1>SLOP NIGHT BINGO</h1>
+        <p class="lede">Seat up to three players on one screen. Each person gets a card, stamps their own squares, and the first line wins the round.</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="setupBtn" type="button">Table setup</button>
+        <button class="btn" id="stageBtn" type="button">Play stage</button>
+        <button class="btn" id="fullBtn" type="button">Fullscreen</button>
+      </div>
+    </header>
+
+    <section class="panel" id="setup">
+      <h2>TABLE SETUP</h2>
+      <div class="seats" id="seatPick" role="group" aria-label="Players at the table">
+        <button type="button" data-seats="1">1 player</button>
+        <button type="button" data-seats="2">2 players</button>
+        <button type="button" data-seats="3">3 players</button>
+      </div>
+      <div class="names" id="names"></div>
+      <div class="genres" id="genres"></div>
+      <div class="bar">
+        <button class="btn primary" id="dealBtn" type="button">Deal the table</button>
+        <button class="btn" id="todayBtn" type="button">Today’s table</button>
+        <label class="pack"><input id="lanes" type="checkbox" /> Show lanes</label>
+      </div>
+      <div class="bar setup-extra">
+        <label class="code">Load code onto
+          <select id="codeSeat" aria-label="Seat for the loaded code"></select>
+        </label>
+        <label class="code">Code
+          <input id="code" type="text" maxlength="16" spellcheck="false" autocomplete="off" aria-label="Ticket code" />
+        </label>
+        <button class="btn" id="loadBtn" type="button">Load code</button>
+      </div>
+      <p class="hint" id="setupHint">Each seat gets a different card from the same genre. Today’s table stays the same for that genre and UTC date.</p>
+    </section>
+
+    <section id="play" hidden>
+      <div class="score" id="score"></div>
+      <div class="table" id="table"></div>
+      <div class="bar" style="margin-top:12px">
+        <button class="btn primary" id="newBtn" type="button">New round</button>
+        <button class="btn" id="clearBtn" type="button">Clear stamps</button>
+        <button class="btn" id="printBtn" type="button">Print blanks</button>
+        <button class="btn" id="copyBtn" type="button">Copy codes</button>
+      </div>
+      <p class="hint" id="meta"></p>
+      <details class="how">
+        <summary>How the table works</summary>
+        <ol>
+          <li>Pick 1, 2, or 3 players and a genre, then deal. Every seat stays on screen.</li>
+          <li>Watch the video. Tap a square on your own card when that bit happens. The center is already stamped.</li>
+          <li>A dashed square means that card is one stamp from a line. Five in a row, including a diagonal, is bingo.</li>
+          <li>The first bingo takes the round. Keep playing for more lines or a blackout. New round deals fresh cards and keeps the win count.</li>
+        </ol>
+        <p><strong>Lane Press.</strong> Each genre pool is split into spoken lines, things you see, spikes, side bits, and endings. The press shuffles each lane, deals round-robin, and places the squares from the share code, so the same code rebuilds the same card. Today’s table uses that date as the seed. Seat 1 gets the daily card; the other seats get the next cards from the same press.</p>
+        <p>Keys: D deal, T today’s table, N new round, F fullscreen, P print. A code looks like <span id="sampleCode">COP-00000000</span>.</p>
+      </details>
+    </section>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+  <div class="callout noprint" id="callout" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="calloutTitle">
+      <h2 id="calloutTitle">BINGO</h2>
+      <p id="calloutSub"></p>
+      <button class="btn primary" id="calloutOk" type="button">Keep playing</button>
+    </div>
+  </div>
+  <div id="printRoot"></div>
+  <script>
+(function () {
+  "use strict";
+
+  var LANES = ["line", "look", "spike", "bit", "end"];
+  var LANE_LABEL = { line: "Line", look: "Look", spike: "Spike", bit: "Bit", end: "End" };
+
+  function withIds(rows) {
+    return rows.map(function (row, i) {
+      return { id: String(i + 1), text: row[0], lane: row[1], kin: row[2] || "" };
+    });
+  }
+
+  var GENRES = [
+    {
+      id: "cop", code: "COP", name: "Cop Slop", emoji: "🚔", accent: "#ff4d6d",
+      blurb: "Bodycam stops and the same six sentences.",
+      freeNote: "Camera was already rolling",
+      pool: withIds([
+        ["“I know my rights”", "line", "law"],
+        ["“Am I being detained?”", "line", "law"],
+        ["“Stop resisting”", "line"],
+        ["“You’re hurting me”", "line"],
+        ["“I pay your salary”", "line"],
+        ["“You need a warrant”", "line", "law"],
+        ["“This is illegal”", "line", "law"],
+        ["No ID in the car", "look"],
+        ["Open container in the cup holder", "look"],
+        ["Phone up, filming the stop", "look"],
+        ["Bodycam falls off", "look"],
+        ["Warrants flash on the screen", "look"],
+        ["It’s in Florida", "look"],
+        ["Cries once the cuffs click", "look"],
+        ["Taser comes out", "spike", "gear"],
+        ["K-9 gets called in", "spike", "gear"],
+        ["Foot chase starts", "spike", "chase"],
+        ["Car chase starts", "spike", "chase"],
+        ["Window gets smashed", "spike"],
+        ["Pepper spray", "spike", "gear"],
+        ["A knife comes out", "spike"],
+        ["Calls their mom", "bit"],
+        ["Sovereign citizen monologue", "bit"],
+        ["“Don’t tow the car”", "bit"],
+        ["“I have work tomorrow”", "bit"],
+        ["“He started it”", "bit"],
+        ["“Can my friend pick me up?”", "bit"],
+        ["“The cuffs are too tight”", "bit"],
+        ["Miranda gets read", "end"],
+        ["Asks for a supervisor", "end"],
+        ["PIT maneuver", "end", "chase"],
+        ["“Step out of the vehicle”", "end"],
+        ["Spits toward the officer", "end"],
+        ["Drunk monologue", "end"],
+        ["“I can’t breathe”", "end"]
+      ])
+    },
+    {
+      id: "food", code: "FOOD", name: "Food Slop", emoji: "🍔", accent: "#ffb020",
+      blurb: "Mukbangs, secret menus, and a cheese pull.",
+      freeNote: "The order already arrived",
+      pool: withIds([
+        ["“You have to try this”", "line", "hype"],
+        ["“Worth the hype?”", "line", "hype"],
+        ["“This changed my life”", "line", "hype"],
+        ["“My honest review”", "line"],
+        ["“Better than the original”", "line"],
+        ["“Would I come back?”", "line"],
+        ["“Tell me I’m wrong”", "line"],
+        ["Cheese pull that will not stop", "look"],
+        ["Sauce on the shirt", "look"],
+        ["Price pops up, then a gasp", "look"],
+        ["Thumbnail face, mid-bite", "look"],
+        ["Receipt gets slammed down", "look"],
+        ["Map zoom to the shop", "look"],
+        ["One person, giant portion", "look"],
+        ["First bite, eyes close", "spike", "bite"],
+        ["Spice-challenge tears", "spike"],
+        ["Burnt tongue, keeps eating", "spike"],
+        ["Crunch right into the mic", "spike"],
+        ["Server pulled into frame", "spike"],
+        ["Sold out of the viral one", "spike"],
+        ["Line around the block", "spike"],
+        ["Secret-menu order", "bit"],
+        ["“Not sponsored”", "bit"],
+        ["Flew in just for this", "bit"],
+        ["“The pickle is the best part”", "bit"],
+        ["“Don’t pause, it’s hot”", "bit"],
+        ["Only open on weekends", "bit"],
+        ["Fusion that should not work", "bit"],
+        ["Sad about the last bite", "end", "bite"],
+        ["Rates it before the last bite", "end"],
+        ["Leftovers boxed immediately", "end"],
+        ["Sauce link in the bio", "end"],
+        ["Owner walks into frame", "end"],
+        ["Compared with the other viral one", "end"],
+        ["Still filming after the sellout", "end"]
+      ])
+    },
+    {
+      id: "react", code: "REACT", name: "Reaction Cam", emoji: "😮", accent: "#c084fc",
+      blurb: "Facecam, a rewind, and a sponsor mid-scream.",
+      freeNote: "The video was already playing",
+      pool: withIds([
+        ["“Pause.”", "line"],
+        ["“NO WAY”", "line", "shock"],
+        ["“Chat, are you seeing this?”", "line"],
+        ["“I called it”", "line"],
+        ["“Okay wait wait wait”", "line"],
+        ["“That’s actually crazy”", "line"],
+        ["“Respectfully…”", "line"],
+        ["Facecam eats half the frame", "look"],
+        ["Hands on the head", "look"],
+        ["Glance at the second monitor", "look"],
+        ["Thumbnail is a different face", "look"],
+        ["Movie audio way too quiet", "look"],
+        ["Discord ping mid-scene", "look"],
+        ["Like-and-subscribe bumper", "look"],
+        ["Rewind to prove one frame", "spike"],
+        ["Sponsor read mid-scream", "spike"],
+        ["“Editors, zoom in”", "spike"],
+        ["Fake shock, then real shock", "spike", "shock"],
+        ["“I’m actually scared”", "spike", "shock"],
+        ["“Clip that”", "spike"],
+        ["Has to stand up", "spike"],
+        ["Pauses to take a sip", "bit"],
+        ["“Context?” then none", "bit"],
+        ["“This aged poorly”", "bit"],
+        ["Reacts to their own old video", "bit"],
+        ["Spoils it after saying not to", "bit"],
+        ["“Top comment was right”", "bit"],
+        ["Theory that does not fit", "bit"],
+        ["“One more clip”", "end"],
+        ["End-screen begging", "end"],
+        ["“First time watching”", "end"],
+        ["“They fumbled it”", "end"],
+        ["“I’m muting this part”", "end"],
+        ["“We need to talk about this”", "end"],
+        ["Laughing alone at the monitor", "end"]
+      ])
+    },
+    {
+      id: "crime", code: "CRIME", name: "True Crime Voice", emoji: "🕯️", accent: "#f87171",
+      blurb: "A whisper, a red circle, and part one of seven.",
+      freeNote: "The case was already cold",
+      pool: withIds([
+        ["“Then everything changed”", "line"],
+        ["“What the police missed”", "line"],
+        ["“Sources say”", "line"],
+        ["“Nobody saw the twist”", "line"],
+        ["“He seemed so normal”", "line"],
+        ["“The affidavit says”", "line"],
+        ["“That’s when the lies started”", "line"],
+        ["Map with a red circle", "look"],
+        ["Stock thunder hit", "look", "broll"],
+        ["Slow zoom on a yearbook", "look"],
+        ["Empty road at night", "look", "broll"],
+        ["Red string on a board", "look"],
+        ["Mugshot sting", "look"],
+        ["Rain on a windshield", "look", "broll"],
+        ["The 911 call plays", "spike"],
+        ["Reenactment, bad wig", "spike"],
+        ["Neighbor talks on the porch", "spike"],
+        ["“I went to the spot”", "spike"],
+        ["“The internet found them”", "spike"],
+        ["A court sketch", "spike"],
+        ["“New evidence just dropped”", "spike"],
+        ["3 a.m. whisper", "bit"],
+        ["“Don’t watch this alone”", "bit"],
+        ["“A quiet town”", "bit"],
+        ["“This case went cold”", "bit"],
+        ["Mattress ad in the middle", "bit"],
+        ["Name bleeped for no reason", "bit"],
+        ["Keyboard typing sound", "bit"],
+        ["“Subscribe for part two”", "end"],
+        ["“Part 1 of 7”", "end"],
+        ["“If you know anything, call”", "end"],
+        ["“The family wants answers”", "end"],
+        ["“Back to that night”", "end"],
+        ["Outro in a parked car", "end"],
+        ["Old posts, zoomed in", "end"]
+      ])
+    },
+    {
+      id: "vlog", code: "VLOG", name: "Day In The Life", emoji: "☀️", accent: "#f9a8d4",
+      blurb: "5 a.m., a matcha, and a link in bio.",
+      freeNote: "The alarm already rang",
+      pool: withIds([
+        ["“Come with me”", "line"],
+        ["“No thoughts, just vibes”", "line"],
+        ["“Romanticize your life”", "line"],
+        ["“I’m so behind”", "line"],
+        ["“Unpopular opinion”", "line"],
+        ["“Protect your peace”", "line"],
+        ["“Thank you for being here”", "line"],
+        ["Alarm at 5:07 a.m.", "look", "morning"],
+        ["Matcha or iced coffee", "look"],
+        ["GRWM in the mirror", "look", "morning"],
+        ["Schedule as text on screen", "look"],
+        ["Golden-hour walk", "look"],
+        ["A candle the scene didn’t need", "look"],
+        ["Calendar with nothing on it", "look"],
+        ["“What I eat in a day”", "spike"],
+        ["“I quit” tease", "spike"],
+        ["The dog steals the shot", "spike"],
+        ["Eleven-step skincare", "spike"],
+        ["Gym fit check", "spike"],
+        ["Apartment tour detour", "spike"],
+        ["Grocery haul", "spike"],
+        ["“Soft reset Sunday”", "bit"],
+        ["“Healing era”", "bit"],
+        ["“That girl morning”", "bit", "morning"],
+        ["“Main character morning”", "bit"],
+        ["“POV: work from home”", "bit"],
+        ["Question-box segment", "bit"],
+        ["“Current favorites”", "bit"],
+        ["Same products, night routine", "end"],
+        ["Fake low-battery ending", "end"],
+        ["“Link in bio”", "end"],
+        ["“We woke up like this”", "end"],
+        ["One email, filmed at a cafe", "end"],
+        ["Sunset filmed from the car", "end"],
+        ["Playlist name on screen", "end"]
+      ])
+    },
+    {
+      id: "haul", code: "HAUL", name: "Unbox & Haul", emoji: "📦", accent: "#34d399",
+      blurb: "Tissue paper, a code, and a return pile.",
+      freeNote: "The box was already open",
+      pool: withIds([
+        ["“I spent how much?”", "line", "money"],
+        ["“Run, don’t walk”", "line"],
+        ["“Does it pass the vibe check?”", "line"],
+        ["“The quality though”", "line"],
+        ["“Honestly obsessed”", "line"],
+        ["“Don’t come for me”", "line"],
+        ["“Worth every penny”", "line", "money"],
+        ["Tissue-paper sounds", "look"],
+        ["Knife slips on the package", "look"],
+        ["The pile on the bed", "look"],
+        ["Mirror-spin try-on", "look"],
+        ["Tag still on at the end", "look"],
+        ["Slow peel of a seal", "look"],
+        ["Bag that will not open", "look"],
+        ["Size sticker, real shock", "spike"],
+        ["“They sent a PR box”", "spike"],
+        ["“Sold out in an hour”", "spike"],
+        ["“I blacked out at checkout”", "spike", "money"],
+        ["“It finally came”", "spike"],
+        ["“They sent me this”", "spike"],
+        ["“Mini haul” (it is not)", "spike"],
+        ["“Not sponsored”", "bit"],
+        ["Dupe next to the real one", "bit"],
+        ["“I need every color”", "bit"],
+        ["“For the algorithm”", "bit"],
+        ["“This is the one”", "bit"],
+        ["Add-to-cart energy", "bit"],
+        ["“Comments can decide”", "bit"],
+        ["Returns already piled up", "end"],
+        ["Kept versus returned", "end"],
+        ["Receipt never shown", "end"],
+        ["A code on the screen", "end"],
+        ["“I’m a changed person”", "end"],
+        ["Compared with last month", "end"],
+        ["“Sorry, the light is bad”", "end"]
+      ])
+    },
+    {
+      id: "rage", code: "RAGE", name: "Gaming Rage", emoji: "🎮", accent: "#fb7185",
+      blurb: "One more game, a headset, and LAG.",
+      freeNote: "The queue already popped",
+      pool: withIds([
+        ["“This game is broken”", "line"],
+        ["“LAG”", "line"],
+        ["“One more game”", "line"],
+        ["“I’m actually done”", "line", "tilt"],
+        ["“I carried”", "line"],
+        ["“That was luck”", "line"],
+        ["“I’m calm”", "line"],
+        ["Controller almost leaves", "look"],
+        ["Loss streak on the screen", "look"],
+        ["Headset hits the desk", "look", "tilt"],
+        ["Speech over a loading screen", "look"],
+        ["Donation alert mid-tilt", "look"],
+        ["Patch notes on the other screen", "look"],
+        ["Final circle, one hit left", "look"],
+        ["Teammate blamed at once", "spike"],
+        ["Chat says skill issue", "spike"],
+        ["Clutch, then a throw", "spike"],
+        ["Dies in the same corner", "spike"],
+        ["Teammate is AFK", "spike"],
+        ["“Hit reg is fake”", "spike"],
+        ["Victory screech", "spike"],
+        ["“Bro.”", "bit"],
+        ["“Who banned that?”", "bit"],
+        ["“Report this guy”", "bit"],
+        ["“The devs hate us”", "bit"],
+        ["“My duo sold”", "bit"],
+        ["“New season, same bugs”", "bit"],
+        ["Alt-tab excuse", "bit"],
+        ["“Watch this play”", "end"],
+        ["“We go again”", "end"],
+        ["“Uninstalling” (still in)", "end"],
+        ["“Clip that death”", "end"],
+        ["“I’m washed”", "end"],
+        ["Mute lands too late", "end", "tilt"],
+        ["“Chat, back me up”", "end"]
+      ])
+    },
+    {
+      id: "prank", code: "PRANK", name: "Street Prank", emoji: "🎤", accent: "#facc15",
+      blurb: "Hidden camera, a van, and “it’s just a prank.”",
+      freeNote: "The camera was already hidden",
+      pool: withIds([
+        ["“It’s just a prank”", "line"],
+        ["“Wait for it”", "line"],
+        ["“We got him”", "line"],
+        ["“Bro, chill”", "line"],
+        ["“No one got hurt”", "line"],
+        ["“Worth it”", "line"],
+        ["“Stay prankin’”", "line"],
+        ["Hidden-camera angle", "look"],
+        ["Mic pack in the shot", "look"],
+        ["Confessional in the van", "look"],
+        ["Logo on the van", "look"],
+        ["Face blurred too late", "look"],
+        ["The prop snaps", "look"],
+        ["Kids behind the bit", "look"],
+        ["Security gets called", "spike", "heat"],
+        ["Stranger does not laugh", "spike"],
+        ["Somebody swings", "spike", "heat"],
+        ["The crew runs", "spike"],
+        ["The crowd boos", "spike", "heat"],
+        ["A manager walks in", "spike"],
+        ["A bystander films them", "spike"],
+        ["“Don’t call the cops”", "bit"],
+        ["“They were so mad”", "bit"],
+        ["“We asked first”", "bit"],
+        ["“This one’s going viral”", "bit"],
+        ["“Look at that face”", "bit"],
+        ["“That emotion was real”", "bit"],
+        ["The fake fight gets loud", "bit"],
+        ["Apology that isn’t one", "end"],
+        ["“Cut, cut”", "end"],
+        ["“Part 2 if we get banned”", "end"],
+        ["“Did we cross the line?”", "end"],
+        ["A fake celebrity", "end"],
+        ["A planted extra", "end"],
+        ["Crew laughing off camera", "end"]
+      ])
+    },
+    {
+      id: "house", code: "HOUSE", name: "House Tour", emoji: "🏠", accent: "#38bdf8",
+      blurb: "Open concept, a bowl of lemons, and the price later.",
+      freeNote: "The lockbox already opened",
+      pool: withIds([
+        ["“As you can see”", "line", "agent"],
+        ["“Priced to sell”", "line"],
+        ["“Endless potential”", "line"],
+        ["“The primary suite”", "line"],
+        ["“Move-in ready”", "line"],
+        ["“The bones are good”", "line"],
+        ["“This one won’t last”", "line"],
+        ["A bowl of lemons", "look"],
+        ["Drone shot of the roof", "look"],
+        ["Closet bigger than the room", "look"],
+        ["One chair in the yard", "look"],
+        ["The neighbor’s fence", "look"],
+        ["Lockbox fumble", "look"],
+        ["Stairs nobody mentioned", "look"],
+        ["“Open concept”, twice", "spike"],
+        ["HOA, mentioned late", "spike"],
+        ["“So much natural light”", "spike"],
+        ["“Chef’s kitchen”", "spike"],
+        ["“Don’t mind the tenants”", "spike"],
+        ["“Cozy” (it means small)", "spike"],
+        ["“Fits two and a half cars”", "spike"],
+        ["“We’ll get to the price”", "bit"],
+        ["“Motivated seller”", "bit"],
+        ["“A blank canvas”", "bit"],
+        ["“Updated finishes”", "bit"],
+        ["“The vibe is everything”", "bit"],
+        ["“I live nearby”", "bit"],
+        ["“The comps support it”", "bit"],
+        ["“Allow me to show you”", "end", "agent"],
+        ["“Make an offer today”", "end"],
+        ["“Spa-like bath”", "end"],
+        ["“Let’s step outside”", "end"],
+        ["“Any questions? Great.”", "end", "agent"],
+        ["“It’s quartz”", "end"],
+        ["Fresh paint smell", "end"]
+      ])
+    },
+    {
+      id: "drama", code: "DRAMA", name: "Drama Tea", emoji: "🍵", accent: "#e879f9",
+      blurb: "Receipts, a ring light, and part two.",
+      freeNote: "The notes app was already open",
+      pool: withIds([
+        ["“I wasn’t going to say this”", "line"],
+        ["“I’m done being nice”", "line"],
+        ["“Last video about this”", "line"],
+        ["“I have proof”", "line", "receipt"],
+        ["“The audacity”", "line"],
+        ["“Addressing the rumors”", "line"],
+        ["“You know who you are”", "line"],
+        ["Notes-app screenshot", "look", "receipt"],
+        ["Leaked group chat", "look", "receipt"],
+        ["Crying, perfect ring light", "look"],
+        ["A Canva timeline", "look"],
+        ["Red arrows on the thumbnail", "look"],
+        ["Soft piano under the insult", "look"],
+        ["A duet nobody asked for", "look"],
+        ["“Part 2 is worse”", "spike"],
+        ["“I recorded the call”", "spike", "receipt"],
+        ["“That live was crazy”", "spike"],
+        ["“Mutuals are texting me”", "spike"],
+        ["“Story time”", "spike"],
+        ["“Unfollow them”", "spike"],
+        ["“We’re not friends”", "spike"],
+        ["“Don’t trust the smile”", "bit"],
+        ["“My lawyer said I could”", "bit"],
+        ["“I tried to be bigger”", "bit"],
+        ["“I’m shaking”", "bit"],
+        ["“Allegedly”", "bit"],
+        ["“Protecting my peace”", "bit"],
+        ["“This took courage”", "bit"],
+        ["Apology-video voice", "end"],
+        ["“Comment your side”", "end"],
+        ["“I’ll just block them”", "end"],
+        ["“I archived it”", "end"],
+        ["“Wait until the end”", "end"],
+        ["“I’m logging off”", "end"],
+        ["A fake name, real grudge", "end"]
+      ])
+    }
+  ];
+
+  var LINES = (function () {
+    var lines = [];
+    var r, c;
+    for (r = 0; r < 5; r++) {
+      lines.push([0, 1, 2, 3, 4].map(function (col) { return r * 5 + col; }));
+    }
+    for (c = 0; c < 5; c++) {
+      lines.push([0, 1, 2, 3, 4].map(function (row) { return row * 5 + c; }));
+    }
+    lines.push([0, 6, 12, 18, 24]);
+    lines.push([4, 8, 12, 16, 20]);
+    return lines;
+  })();
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashSeed(str) {
+    var h = 2166136261;
+    var i;
+    for (i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function splitmix32(x) {
+    x = (x + 0x9E3779B9) >>> 0;
+    x = Math.imul(x ^ (x >>> 16), 0x21F0AAAD);
+    x = Math.imul(x ^ (x >>> 15), 0x735A2D97);
+    return (x ^ (x >>> 15)) >>> 0;
+  }
+
+  function shuffle(arr, rnd) {
+    var a = arr.slice();
+    var i, j, tmp;
+    for (i = a.length - 1; i > 0; i--) {
+      j = Math.floor(rnd() * (i + 1));
+      tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function deal(pool, rnd, n) {
+    var lanes = {};
+    pool.forEach(function (item) {
+      var key = item.lane || "bit";
+      if (!lanes[key]) lanes[key] = [];
+      lanes[key].push(item);
+    });
+    var keys = shuffle(Object.keys(lanes), rnd);
+    keys.forEach(function (key) { lanes[key] = shuffle(lanes[key], rnd); });
+    var idx = {};
+    keys.forEach(function (key) { idx[key] = 0; });
+    var picked = [];
+    var guard = 0;
+    while (picked.length < n && guard < 500) {
+      guard += 1;
+      var progressed = false;
+      keys.forEach(function (key) {
+        if (picked.length >= n) return;
+        if (idx[key] < lanes[key].length) {
+          picked.push(lanes[key][idx[key]]);
+          idx[key] += 1;
+          progressed = true;
+        }
+      });
+      if (!progressed) break;
+    }
+    return shuffle(picked, rnd);
+  }
+
+  function spreadKin(items, rnd) {
+    var board = new Array(25).fill(null);
+    var k = 0;
+    var i;
+    for (i = 0; i < 25; i++) {
+      if (i === 12) continue;
+      board[i] = items[k];
+      k += 1;
+    }
+    function neigh(index) {
+      var r = (index / 5) | 0;
+      var c = index % 5;
+      var out = [];
+      if (r > 0) out.push(index - 5);
+      if (r < 4) out.push(index + 5);
+      if (c > 0) out.push(index - 1);
+      if (c < 4) out.push(index + 1);
+      return out;
+    }
+    function clash(index) {
+      var kin = board[index] && board[index].kin;
+      if (!kin) return false;
+      return neigh(index).some(function (j) { return board[j] && board[j].kin === kin; });
+    }
+    var pass;
+    for (pass = 0; pass < 16; pass++) {
+      var moved = false;
+      for (i = 0; i < 25; i++) {
+        if (!clash(i)) continue;
+        var cands = [];
+        var t;
+        for (t = 0; t < 25; t++) {
+          if (t === i || t === 12 || !board[t]) continue;
+          if (board[t].kin && board[t].kin === board[i].kin) continue;
+          var left = board[i];
+          var right = board[t];
+          board[i] = right;
+          board[t] = left;
+          var bad = clash(i) || clash(t);
+          board[i] = left;
+          board[t] = right;
+          if (!bad) cands.push(t);
+        }
+        if (!cands.length) continue;
+        t = cands[Math.floor(rnd() * cands.length)];
+        var swap = board[i];
+        board[i] = board[t];
+        board[t] = swap;
+        moved = true;
+      }
+      if (!moved) break;
+    }
+    return board;
+  }
+
+  function makeBoard(genre, seed) {
+    var s = seed >>> 0;
+    var rnd = mulberry32(s);
+    var placed = spreadKin(deal(genre.pool, rnd, 24), rnd);
+    var cells = placed.map(function (item, i) {
+      if (i === 12 || !item) {
+        return { free: true, id: "FREE", text: "FREE", note: genre.freeNote, lane: "", kin: "" };
+      }
+      return { free: false, id: item.id, text: item.text, lane: item.lane, kin: item.kin || "" };
+    });
+    var signature = cells.filter(function (c) { return !c.free; }).map(function (c) { return c.id; }).sort().join("|");
+    return { seed: s, cells: cells, signature: signature };
+  }
+
+  function pressPack(genre, baseSeed, count) {
+    var out = [];
+    var seen = {};
+    var n = 0;
+    while (out.length < count && n < count + 40) {
+      var seed = n === 0 ? (baseSeed >>> 0) : splitmix32((baseSeed + Math.imul(n, 0x9E3779B9)) >>> 0);
+      n += 1;
+      var board = makeBoard(genre, seed);
+      if (seen[board.signature]) continue;
+      seen[board.signature] = true;
+      out.push(board);
+    }
+    return out;
+  }
+
+  function dailySeed(genreId, day) {
+    return hashSeed("slopnight.v1|" + genreId + "|" + day);
+  }
+
+  function hitLines(marks) {
+    return LINES.filter(function (line) {
+      return line.every(function (i) { return marks[i]; });
+    });
+  }
+
+  function kinTouches(cells) {
+    var n = 0;
+    var i, j;
+    for (i = 0; i < 25; i++) {
+      if (!cells[i].kin) continue;
+      var r = (i / 5) | 0;
+      var c = i % 5;
+      var steps = [[1, 0], [0, 1]];
+      for (j = 0; j < steps.length; j++) {
+        var rr = r + steps[j][0];
+        var cc = c + steps[j][1];
+        if (rr > 4 || cc > 4) continue;
+        var other = cells[rr * 5 + cc];
+        if (other.kin && other.kin === cells[i].kin) n += 1;
+      }
+    }
+    return n;
+  }
+
+  function selfTest() {
+    var problems = [];
+    GENRES.forEach(function (g) {
+      if (g.pool.length !== 35) problems.push(g.id + " pool " + g.pool.length);
+      var lanes = {};
+      var texts = {};
+      var ids = {};
+      g.pool.forEach(function (p) {
+        if (ids[p.id]) problems.push("dup id " + g.id + " " + p.id);
+        ids[p.id] = true;
+        if (texts[p.text]) problems.push("dup text " + g.id + " " + p.text);
+        texts[p.text] = true;
+        if (LANES.indexOf(p.lane) < 0) problems.push("bad lane " + g.id + " " + p.lane);
+        lanes[p.lane] = (lanes[p.lane] || 0) + 1;
+        if (p.text.length > 42) problems.push("long " + g.id + " " + p.text.length + " " + p.text);
+      });
+      LANES.forEach(function (lane) {
+        if (lanes[lane] !== 7) problems.push(g.id + " " + lane + " " + (lanes[lane] || 0));
+      });
+      var a = makeBoard(g, 123456789);
+      var b = makeBoard(g, 123456789);
+      var order = function (board) {
+        return board.cells.map(function (c) { return c.free ? "FREE" : c.text; }).join("\n");
+      };
+      if (order(a) !== order(b)) problems.push(g.id + " unstable");
+      if (a.cells.length !== 25 || !a.cells[12].free) problems.push(g.id + " shape");
+      var used = {};
+      var laneHit = {};
+      a.cells.forEach(function (c) {
+        if (c.free) return;
+        if (used[c.id]) problems.push(g.id + " repeat " + c.id);
+        used[c.id] = true;
+        laneHit[c.lane] = true;
+      });
+      if (Object.keys(used).length !== 24) problems.push(g.id + " count");
+      if (Object.keys(laneHit).length < 5) problems.push(g.id + " card lanes");
+      var kinWorst = 0;
+      var s;
+      for (s = 1; s <= 24; s++) {
+        var touch = kinTouches(makeBoard(g, splitmix32(s)).cells);
+        if (touch > kinWorst) kinWorst = touch;
+      }
+      if (kinWorst > 0) problems.push(g.id + " kin " + kinWorst);
+      var many = {};
+      for (s = 1; s <= 12; s++) many[makeBoard(g, splitmix32(s)).signature] = true;
+      if (Object.keys(many).length < 10) problems.push(g.id + " variety " + Object.keys(many).length);
+      var pack = pressPack(g, 42, 6);
+      var ps = {};
+      pack.forEach(function (board) { ps[board.signature] = true; });
+      if (pack.length !== 6 || Object.keys(ps).length !== 6) problems.push(g.id + " pack " + pack.length);
+    });
+    var marks = new Array(25).fill(false);
+    marks[12] = true;
+    [0, 1, 2, 3, 4].forEach(function (i) { marks[i] = true; });
+    if (hitLines(marks).length !== 1) problems.push("row line");
+    marks[4] = false;
+    if (hitLines(marks).length !== 0) problems.push("broken line");
+    var d1 = dailySeed("cop", "2026-12-21");
+    var d2 = dailySeed("cop", "2026-12-21");
+    var d3 = dailySeed("cop", "2026-12-22");
+    if (d1 !== d2 || d1 === d3) problems.push("daily");
+    var codes = {};
+    GENRES.forEach(function (g) {
+      if (codes[g.code]) problems.push("dup code " + g.code);
+      codes[g.code] = true;
+    });
+    return problems;
+  }
+
+  var SEAT_COLORS = ["#ff4d6d", "#38bdf8", "#ffd76a"];
+
+  var state = {
+    genreId: "cop",
+    mode: "daily",
+    seats: 1,
+    round: 1,
+    winner: null,
+    playing: false,
+    showLanes: false,
+    players: [
+      { name: "Player 1", seed: null, board: null, seenLines: 0, wins: 0, wonRound: false, undo: null },
+      { name: "Player 2", seed: null, board: null, seenLines: 0, wins: 0, wonRound: false, undo: null },
+      { name: "Player 3", seed: null, board: null, seenLines: 0, wins: 0, wonRound: false, undo: null }
+    ]
+  };
+
+  function genreById(id) {
+    var i;
+    for (i = 0; i < GENRES.length; i++) if (GENRES[i].id === id) return GENRES[i];
+    return GENRES[0];
+  }
+
+  function currentGenre() { return genreById(state.genreId); }
+
+  function cleanName(raw, seat) {
+    var name = String(raw || "").replace(/\s+/g, " ").trim().slice(0, 16);
+    return name || ("Player " + (seat + 1));
+  }
+
+  function oneAway(marks) {
+    var spots = {};
+    LINES.forEach(function (line) {
+      var open = line.filter(function (i) { return !marks[i]; });
+      if (open.length === 1) spots[open[0]] = true;
+    });
+    return spots;
+  }
+
+  function formatCode(genre, seed) {
+    return genre.code + "-" + (seed >>> 0).toString(16).padStart(8, "0").toUpperCase();
+  }
+
+  function parseCode(raw) {
+    var m = String(raw || "").trim().toUpperCase().match(/^([A-Z]+)-([0-9A-F]{1,8})$/);
+    if (!m) return null;
+    var genre = null;
+    var i;
+    for (i = 0; i < GENRES.length; i++) if (GENRES[i].code === m[1]) genre = GENRES[i];
+    if (!genre) return null;
+    return { genre: genre, seed: parseInt(m[2], 16) >>> 0 };
+  }
+
+  function utcDay(date) {
+    return (date || new Date()).toISOString().slice(0, 10);
+  }
+
+  function freshSeed() {
+    if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+      var buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      return buf[0] >>> 0;
+    }
+    return (Date.now() ^ hashSeed(String(Math.random()))) >>> 0;
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function storeGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storeSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* private mode */ }
+  }
+
+  function markKey(seat, board) {
+    return "slopnight.marks.v2." + state.genreId + "." + seat + "." + (board.seed >>> 0);
+  }
+
+  function loadMarks(seat, board) {
+    var marks = new Array(25).fill(false);
+    marks[12] = true;
+    try {
+      var raw = JSON.parse(storeGet(markKey(seat, board)) || "null");
+      if (!Array.isArray(raw) && seat === 0) {
+        raw = JSON.parse(storeGet("slopnight.marks.v1." + state.genreId + "." + (board.seed >>> 0)) || "null");
+      }
+      if (Array.isArray(raw)) {
+        var i;
+        for (i = 0; i < 25; i++) {
+          if (raw[i] && board.cells[i] && !board.cells[i].free) marks[i] = true;
+        }
+      }
+    } catch (e) { /* ignore bad stamps */ }
+    return marks;
+  }
+
+  function saveMarks(seat, board, marks) {
+    storeSet(markKey(seat, board), JSON.stringify(marks));
+  }
+
+  function saveTable() {
+    storeSet("slopnight.table", JSON.stringify({
+      genreId: state.genreId,
+      mode: state.mode,
+      seats: state.seats,
+      round: state.round,
+      winner: state.winner,
+      playing: state.playing,
+      players: state.players.map(function (p) {
+        return { name: p.name, seed: p.seed, wins: p.wins, wonRound: p.wonRound };
+      })
+    }));
+    storeSet("slopnight.lanes", state.showLanes ? "1" : "0");
+  }
+
+  function readNames() {
+    var inputs = document.querySelectorAll("#names input");
+    inputs.forEach(function (input, seat) {
+      state.players[seat].name = cleanName(input.value, seat);
+    });
+  }
+
+  function dealBoards(kind) {
+    var g = currentGenre();
+    var boards;
+    if (kind === "daily" && state.seats === 1) {
+      boards = [makeBoard(g, dailySeed(g.id, utcDay()))];
+    } else if (kind === "daily") {
+      boards = pressPack(g, dailySeed(g.id, utcDay()), state.seats);
+    } else {
+      boards = pressPack(g, freshSeed(), state.seats);
+    }
+    return boards;
+  }
+
+  function startRound(kind, keepRound) {
+    readNames();
+    var boards = dealBoards(kind);
+    var seat;
+    state.mode = kind;
+    state.winner = null;
+    state.playing = true;
+    if (!keepRound) state.round += state.players.some(function (p) { return p.board; }) ? 1 : 0;
+    if (state.round < 1) state.round = 1;
+    for (seat = 0; seat < 3; seat++) {
+      var player = state.players[seat];
+      player.wonRound = false;
+      player.undo = null;
+      if (seat < state.seats && boards[seat]) {
+        player.seed = boards[seat].seed;
+        player.board = boards[seat];
+        player.seenLines = hitLines(loadMarks(seat, player.board)).length;
+      } else {
+        player.seed = null;
+        player.board = null;
+        player.seenLines = 0;
+      }
+    }
+    saveTable();
+    showPlay();
+  }
+
+  function restoreTable(saved) {
+    var g = genreById(saved.genreId);
+    state.genreId = g.id;
+    state.mode = saved.mode || "daily";
+    state.seats = Math.max(1, Math.min(3, Number(saved.seats) || 1));
+    state.round = Math.max(1, Number(saved.round) || 1);
+    state.winner = saved.winner == null ? null : Number(saved.winner);
+    state.playing = !!saved.playing;
+    var seat;
+    for (seat = 0; seat < 3; seat++) {
+      var row = saved.players && saved.players[seat] ? saved.players[seat] : {};
+      var player = state.players[seat];
+      player.name = cleanName(row.name, seat);
+      player.wins = Math.max(0, Number(row.wins) || 0);
+      player.wonRound = !!row.wonRound;
+      player.undo = null;
+      if (seat < state.seats && row.seed != null && isFinite(row.seed)) {
+        player.seed = row.seed >>> 0;
+        player.board = makeBoard(g, player.seed);
+        player.seenLines = hitLines(loadMarks(seat, player.board)).length;
+      } else {
+        player.seed = null;
+        player.board = null;
+        player.seenLines = 0;
+      }
+    }
+  }
+
+  function openCode(raw) {
+    var parsed = parseCode(raw);
+    if (!parsed) {
+      $("setupHint").textContent = "Use a code like COP-1A2B3C4D.";
+      return;
+    }
+    readNames();
+    var seat = Number($("codeSeat").value) || 0;
+    if (seat < 0 || seat >= state.seats) seat = 0;
+    state.genreId = parsed.genre.id;
+    state.mode = "code";
+    state.playing = true;
+    state.winner = null;
+    var player = state.players[seat];
+    player.seed = parsed.seed;
+    player.board = makeBoard(parsed.genre, parsed.seed);
+    player.seenLines = hitLines(loadMarks(seat, player.board)).length;
+    player.wonRound = player.seenLines > 0;
+    player.undo = null;
+    var other;
+    for (other = 0; other < state.seats; other++) {
+      if (other === seat) continue;
+      if (!state.players[other].board) {
+        var filler = pressPack(parsed.genre, freshSeed(), 1)[0];
+        state.players[other].seed = filler.seed;
+        state.players[other].board = filler;
+        state.players[other].seenLines = hitLines(loadMarks(other, filler)).length;
+      }
+    }
+    saveTable();
+    showPlay();
+  }
+
+  function selectGenre(id) {
+    state.genreId = id;
+    paintSetup();
+    if (state.playing) startRound(state.mode === "daily" ? "daily" : "deal", true);
+  }
+
+  function shout(player, lines, blackout) {
+    var took = state.winner != null && state.players[state.winner] === player;
+    $("calloutTitle").textContent = blackout ? "BLACKOUT" : "BINGO";
+    $("calloutSub").textContent = blackout
+      ? (player.name + " stamped every square.")
+      : (player.name + " has " + lines + " line" + (lines === 1 ? "" : "s") +
+        (took ? ". First bingo takes the round." : "."));
+    $("callout").hidden = false;
+    $("live").textContent = player.name + (blackout ? " blackout." : " bingo.");
+  }
+
+  function quiet() {
+    $("callout").hidden = true;
+  }
+
+  function stamp(seat, index) {
+    var player = state.players[seat];
+    if (!player.board || player.board.cells[index].free) return;
+    var marks = loadMarks(seat, player.board);
+    var wasOn = marks[index];
+    marks[index] = !wasOn;
+    saveMarks(seat, player.board, marks);
+    player.undo = { index: index, wasOn: wasOn };
+    var n = hitLines(marks).length;
+    var prev = player.seenLines || 0;
+    player.seenLines = n;
+    if (n > prev && n > 0) {
+      if (!player.wonRound) {
+        player.wonRound = true;
+        player.wins += 1;
+        if (state.winner == null) state.winner = seat;
+      }
+      shout(player, n, marks.every(Boolean));
+    } else if (n === 0) {
+      quiet();
+    }
+    saveTable();
+    paintPlay();
+  }
+
+  function undoSeat(seat) {
+    var player = state.players[seat];
+    if (!player.board || !player.undo) return;
+    var marks = loadMarks(seat, player.board);
+    marks[player.undo.index] = player.undo.wasOn;
+    saveMarks(seat, player.board, marks);
+    player.undo = null;
+    player.seenLines = hitLines(marks).length;
+    saveTable();
+    paintPlay();
+  }
+
+  function buildSeat(seat) {
+    var g = currentGenre();
+    var player = state.players[seat];
+    var marks = loadMarks(seat, player.board);
+    var wins = {};
+    hitLines(marks).forEach(function (line) {
+      line.forEach(function (i) { wins[i] = true; });
+    });
+    var hot = oneAway(marks);
+    var panel = document.createElement("article");
+    panel.className = "seat";
+    panel.dataset.seat = String(seat);
+    panel.style.setProperty("--seat", SEAT_COLORS[seat]);
+    var head = document.createElement("header");
+    var title = document.createElement("div");
+    var h = document.createElement("h2");
+    h.textContent = player.name;
+    var sub = document.createElement("div");
+    sub.className = "sub";
+    var stamped = marks.filter(Boolean).length - 1;
+    var lines = hitLines(marks).length;
+    sub.textContent = formatCode(g, player.board.seed) + " · " + stamped + " stamped · " +
+      lines + " line" + (lines === 1 ? "" : "s") +
+      (Object.keys(hot).length ? " · one away" : "");
+    title.appendChild(h);
+    title.appendChild(sub);
+    var undo = document.createElement("button");
+    undo.type = "button";
+    undo.className = "btn";
+    undo.textContent = "Undo";
+    undo.disabled = !player.undo;
+    undo.addEventListener("click", function () { undoSeat(seat); });
+    head.appendChild(title);
+    head.appendChild(undo);
+    var letters = document.createElement("div");
+    letters.className = "letters";
+    letters.setAttribute("aria-hidden", "true");
+    "BINGO".split("").forEach(function (letter) {
+      var span = document.createElement("span");
+      span.textContent = letter;
+      letters.appendChild(span);
+    });
+    var board = document.createElement("div");
+    board.className = "board";
+    board.setAttribute("role", "grid");
+    board.setAttribute("aria-label", player.name + " bingo card");
+    player.board.cells.forEach(function (cell, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cell" + (cell.free ? " free" : "") + (marks[i] ? " on" : "") +
+        (wins[i] ? " win" : "") + (hot[i] && !marks[i] ? " hot" : "");
+      btn.setAttribute("role", "gridcell");
+      btn.setAttribute("aria-pressed", marks[i] ? "true" : "false");
+      if (cell.free) btn.setAttribute("aria-disabled", "true");
+      var tx = document.createElement("span");
+      tx.className = "tx";
+      tx.textContent = cell.free ? "FREE" : cell.text;
+      btn.appendChild(tx);
+      if (cell.free && cell.note) {
+        var note = document.createElement("span");
+        note.className = "note";
+        note.textContent = cell.note;
+        btn.appendChild(note);
+      }
+      if (state.showLanes && !cell.free) {
+        var lane = document.createElement("span");
+        lane.className = "lane";
+        lane.textContent = LANE_LABEL[cell.lane] || cell.lane;
+        btn.appendChild(lane);
+      }
+      btn.addEventListener("click", function () { stamp(seat, i); });
+      board.appendChild(btn);
+    });
+    panel.appendChild(head);
+    panel.appendChild(letters);
+    panel.appendChild(board);
+    return panel;
+  }
+
+  function paintSetup() {
+    var g = currentGenre();
+    document.documentElement.style.setProperty("--accent", g.accent);
+    document.querySelectorAll("#seatPick button").forEach(function (btn) {
+      var on = Number(btn.dataset.seats) === state.seats;
+      btn.classList.toggle("sel", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var names = $("names");
+    names.innerHTML = "";
+    var seat;
+    for (seat = 0; seat < state.seats; seat++) {
+      var label = document.createElement("label");
+      label.textContent = "Seat " + (seat + 1);
+      var input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 16;
+      input.value = state.players[seat].name;
+      input.dataset.seat = String(seat);
+      input.addEventListener("change", function () {
+        var idx = Number(this.dataset.seat);
+        state.players[idx].name = cleanName(this.value, idx);
+        this.value = state.players[idx].name;
+        saveTable();
+        if (state.playing) paintPlay();
+      });
+      label.appendChild(input);
+      names.appendChild(label);
+    }
+    var codeSeat = $("codeSeat");
+    var keep = codeSeat.value;
+    codeSeat.innerHTML = "";
+    for (seat = 0; seat < state.seats; seat++) {
+      var opt = document.createElement("option");
+      opt.value = String(seat);
+      opt.textContent = state.players[seat].name;
+      codeSeat.appendChild(opt);
+    }
+    if (keep && Number(keep) < state.seats) codeSeat.value = keep;
+    document.querySelectorAll(".genre").forEach(function (btn) {
+      var on = btn.dataset.id === g.id;
+      btn.classList.toggle("sel", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $("lanes").checked = state.showLanes;
+  }
+
+  function paintPlay() {
+    var g = currentGenre();
+    var table = $("table");
+    table.innerHTML = "";
+    table.dataset.seats = String(state.seats);
+    var score = $("score");
+    score.innerHTML = "";
+    var seat;
+    for (seat = 0; seat < state.seats; seat++) {
+      var player = state.players[seat];
+      if (!player.board) continue;
+      table.appendChild(buildSeat(seat));
+      var marks = loadMarks(seat, player.board);
+      var card = document.createElement("article");
+      card.style.setProperty("--seat", SEAT_COLORS[seat]);
+      var strong = document.createElement("strong");
+      strong.textContent = player.name + (state.winner === seat ? " · round winner" : "");
+      var span = document.createElement("span");
+      var hot = oneAway(marks);
+      span.textContent = player.wins + " win" + (player.wins === 1 ? "" : "s") +
+        " · " + (marks.filter(Boolean).length - 1) + " stamped · " +
+        hitLines(marks).length + " line" + (hitLines(marks).length === 1 ? "" : "s");
+      if (Object.keys(hot).length) {
+        span.className = "away";
+        span.textContent += " · one away";
+      }
+      card.appendChild(strong);
+      card.appendChild(span);
+      score.appendChild(card);
+    }
+    var mode = state.mode === "daily"
+      ? ("Today’s table · " + utcDay() + " UTC")
+      : (state.mode === "code" ? "Loaded code" : "Fresh deal");
+    $("meta").textContent = g.name + " · round " + state.round + " · " + mode +
+      " · " + state.seats + " player" + (state.seats === 1 ? "" : "s") + " on this screen";
+    if (state.players[0].board) $("sampleCode").textContent = formatCode(g, state.players[0].board.seed);
+    paintSetup();
+  }
+
+  function showSetup() {
+    $("setup").hidden = false;
+    paintSetup();
+  }
+
+  function showPlay() {
+    $("play").hidden = false;
+    $("setup").hidden = true;
+    document.body.classList.add("stage");
+    paintPlay();
+  }
+
+  function doPrint() {
+    var g = currentGenre();
+    var root = $("printRoot");
+    root.innerHTML = "";
+    var seat;
+    for (seat = 0; seat < state.seats; seat++) {
+      var player = state.players[seat];
+      if (!player.board) continue;
+      var card = document.createElement("section");
+      card.className = "print-card";
+      var h = document.createElement("h2");
+      h.textContent = "Slop Night Bingo · " + player.name + " · " + g.name + " · " + formatCode(g, player.board.seed);
+      var p = document.createElement("p");
+      p.textContent = "Round " + state.round + " · mark five in a row · center is free";
+      var table = document.createElement("table");
+      table.className = "print-grid";
+      var head = document.createElement("tr");
+      "BINGO".split("").forEach(function (letter) {
+        var th = document.createElement("th");
+        th.textContent = letter;
+        head.appendChild(th);
+      });
+      table.appendChild(head);
+      var r, c;
+      for (r = 0; r < 5; r++) {
+        var tr = document.createElement("tr");
+        for (c = 0; c < 5; c++) {
+          var td = document.createElement("td");
+          var cell = player.board.cells[r * 5 + c];
+          td.textContent = cell.free ? "FREE" : cell.text;
+          tr.appendChild(td);
+        }
+        table.appendChild(tr);
+      }
+      card.appendChild(h);
+      card.appendChild(p);
+      card.appendChild(table);
+      root.appendChild(card);
+    }
+    window.print();
+  }
+
+  function toggleFull() {
+    if (!document.fullscreenElement) {
+      var root = document.documentElement;
+      if (root.requestFullscreen) root.requestFullscreen();
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  }
+
+  function boot() {
+    if (/Phone Launcher/i.test(document.referrer || "")) $("back").href = "Phone Launcher.html";
+    state.showLanes = storeGet("slopnight.lanes") === "1";
+    var host = $("genres");
+    GENRES.forEach(function (g) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "genre";
+      b.dataset.id = g.id;
+      b.style.setProperty("--chip", g.accent);
+      b.title = g.blurb;
+      var em = document.createElement("span");
+      em.className = "em";
+      em.textContent = g.emoji;
+      var nm = document.createElement("span");
+      nm.className = "nm";
+      nm.textContent = g.name;
+      b.appendChild(em);
+      b.appendChild(nm);
+      b.addEventListener("click", function () { selectGenre(g.id); });
+      host.appendChild(b);
+    });
+    document.querySelectorAll("#seatPick button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.seats = Number(btn.dataset.seats) || 1;
+        paintSetup();
+      });
+    });
+    $("dealBtn").addEventListener("click", function () { startRound("deal", false); });
+    $("todayBtn").addEventListener("click", function () { startRound("daily", false); });
+    $("newBtn").addEventListener("click", function () { startRound("deal", false); });
+    $("setupBtn").addEventListener("click", function () {
+      document.body.classList.remove("stage");
+      $("play").hidden = !state.playing;
+      showSetup();
+    });
+    $("stageBtn").addEventListener("click", function () {
+      if (!state.playing) startRound("daily", true);
+      else showPlay();
+    });
+    $("fullBtn").addEventListener("click", toggleFull);
+    $("printBtn").addEventListener("click", doPrint);
+    $("clearBtn").addEventListener("click", function () {
+      var seat;
+      for (seat = 0; seat < state.seats; seat++) {
+        var player = state.players[seat];
+        if (!player.board) continue;
+        var marks = new Array(25).fill(false);
+        marks[12] = true;
+        saveMarks(seat, player.board, marks);
+        player.seenLines = 0;
+        player.undo = null;
+      }
+      quiet();
+      saveTable();
+      paintPlay();
+    });
+    $("loadBtn").addEventListener("click", function () { openCode($("code").value); });
+    $("code").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") openCode($("code").value);
+    });
+    $("copyBtn").addEventListener("click", function () {
+      var g = currentGenre();
+      var text = [];
+      var seat;
+      for (seat = 0; seat < state.seats; seat++) {
+        if (state.players[seat].board) {
+          text.push(state.players[seat].name + " " + formatCode(g, state.players[seat].board.seed));
+        }
+      }
+      var joined = text.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(joined).then(function () {
+          $("live").textContent = "Copied table codes";
+        }, function () {
+          $("live").textContent = joined;
+        });
+      } else {
+        $("live").textContent = joined;
+      }
+    });
+    $("lanes").addEventListener("change", function () {
+      state.showLanes = $("lanes").checked;
+      saveTable();
+      if (state.playing) paintPlay();
+    });
+    $("calloutOk").addEventListener("click", quiet);
+    document.addEventListener("keydown", function (e) {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
+      if (e.key === "Escape") quiet();
+      if (e.key === "d" || e.key === "D") startRound("deal", false);
+      if (e.key === "t" || e.key === "T") startRound("daily", false);
+      if (e.key === "n" || e.key === "N") startRound("deal", false);
+      if (e.key === "f" || e.key === "F") toggleFull();
+      if (e.key === "p" || e.key === "P") doPrint();
+    });
+    var saved = null;
+    try { saved = JSON.parse(storeGet("slopnight.table") || "null"); } catch (e) { saved = null; }
+    if (saved && saved.players && genreById(saved.genreId).id === saved.genreId) {
+      restoreTable(saved);
+      paintSetup();
+      if (state.playing && state.players[0].board) showPlay();
+      else showSetup();
+    } else {
+      var last = null;
+      try { last = JSON.parse(storeGet("slopnight.last") || "null"); } catch (e2) { last = null; }
+      if (last && genreById(last.genreId).id === last.genreId && isFinite(last.seed)) {
+        state.genreId = last.genreId;
+        state.playing = true;
+        state.players[0].seed = last.seed >>> 0;
+        state.players[0].board = makeBoard(genreById(last.genreId), last.seed >>> 0);
+        state.players[0].seenLines = hitLines(loadMarks(0, state.players[0].board)).length;
+        state.mode = last.mode || "code";
+        saveTable();
+        showPlay();
+      } else {
+        showSetup();
+      }
+    }
+    if (new URLSearchParams(location.search).get("selftest") === "1") {
+      var problems = selfTest();
+      var marks = new Array(25).fill(false);
+      marks[12] = true;
+      marks[0] = marks[1] = marks[2] = marks[3] = true;
+      if (!oneAway(marks)[4]) problems.push("one away");
+      if (pressPack(GENRES[0], 99, 3).length !== 3) problems.push("three cards");
+      var pre = document.createElement("pre");
+      pre.id = "selftest";
+      pre.textContent = problems.length ? ("FAIL\n" + problems.join("\n")) : "PASS";
+      document.body.prepend(pre);
+    }
+    document.body.dataset.ready = "1";
+    document.body.dataset.seats = String(state.playing ? state.seats : 0);
+    document.body.dataset.cells = String(document.querySelectorAll("#table .cell").length);
+  }
+
+  if (typeof globalThis !== "undefined") globalThis.slopSelfTest = selfTest;
+
+  if (typeof document !== "undefined") {
+    try { boot(); }
+    catch (err) {
+      var pre = document.createElement("pre");
+      pre.id = "booterr";
+      pre.textContent = String(err && err.stack || err);
+      document.body.prepend(pre);
+    }
+  }
+})();
+  </script>
+</body>
+</html>
