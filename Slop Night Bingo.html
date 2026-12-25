@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <title>Slop Night Bingo</title>
   <style>
@@ -136,7 +136,10 @@
       text-align: center;
       touch-action: manipulation;
     }
-    .cell .tx { font-size: calc(clamp(10px, 1.1vw, 13px) * var(--card-scale, 1)); font-weight: 700; }
+    .cell .tx {
+      font-size: calc(clamp(10px, 1.1vw, 13px) * var(--card-scale, 1));
+      font-weight: 700; overflow-wrap: anywhere; line-height: 1.15;
+    }
     .cell .lane {
       font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
     }
@@ -152,11 +155,20 @@
     }
     .cell.on::after {
       content: "";
-      position: absolute; width: 42px; height: 42px;
+      position: absolute; width: min(42px, 72%); height: min(42px, 72%);
       border: 3px solid var(--gold); border-radius: 50%;
       transform: rotate(-16deg);
       box-shadow: inset 0 0 0 2px rgba(255, 215, 106, 0.45);
       pointer-events: none;
+    }
+    .phone-seats { display: none; gap: 6px; margin: 0 0 8px; }
+    .phone-seats button {
+      flex: 1; border: 1px solid var(--line); border-radius: 10px;
+      background: rgba(0, 0, 0, 0.4); padding: 7px 8px; font-weight: 700;
+    }
+    .phone-seats button.sel {
+      border-color: var(--seat, var(--accent));
+      background: color-mix(in srgb, var(--seat, var(--accent)) 22%, #120810);
     }
     .cell.win { box-shadow: inset 0 0 0 2px var(--gold); }
     .cell.hot { outline: 2px dashed var(--gold); outline-offset: -3px; }
@@ -232,7 +244,74 @@
     @media (max-width: 720px) {
       .cell { --cell-min: 72px; }
       a.back { position: static; display: inline-block; margin: 10px 0 0 12px; }
-      .app { padding-top: 12px; }
+      .app { padding: 12px 10px 24px; }
+      .scales label, .video-row label, .names, .score { min-width: 0; }
+      .scales label { min-width: 0; flex: 1 1 140px; }
+      .genre { min-width: 0; flex: 1 1 140px; }
+      body.stage {
+        height: 100dvh;
+        min-height: 100dvh;
+        overflow: hidden;
+      }
+      body.stage a.back { margin: 6px 0 0 8px; }
+      body.stage .app {
+        height: calc(100dvh - 34px);
+        max-width: none;
+        padding: 4px 8px max(8px, env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      body.stage .kicker, body.stage .lede, body.stage .score, body.stage .how, body.stage #meta { display: none; }
+      body.stage .top { margin-bottom: 6px; gap: 6px; align-items: center; }
+      body.stage h1 { font-size: 1.05rem; letter-spacing: 0.04em; }
+      body.stage .top-actions .btn, body.stage .bar .btn, body.stage .seat-actions .btn {
+        padding: 6px 9px; font-size: 13px;
+      }
+      body.stage .arena,
+      body.watching.stage .arena {
+        flex: 1; min-height: 0;
+        display: flex; flex-direction: column; gap: 6px;
+        align-items: stretch;
+      }
+      body.stage .watch { margin: 0; padding: 8px; flex: 0 0 auto; width: 100%; }
+      body.stage .watch h2, body.stage #watchHint, body.stage .searches, body.stage .scales { display: none; }
+      body.stage .video-row { gap: 6px; }
+      body.stage .video-row label { flex: 1 1 100%; font-size: 12px; }
+      body.stage .video-row input[type="text"] { padding: 6px 8px; }
+      body.stage.watching .video-row, body.stage.watching .player-wrap .openyt { display: none; }
+      body.stage.watching .player-wrap { height: 22dvh; width: 100%; }
+      body.stage .player-wrap iframe {
+        width: 100%; height: 22dvh; max-height: 22dvh; aspect-ratio: auto;
+      }
+      body.stage #playerNote { display: none; }
+      body.stage #play:not([hidden]) {
+        flex: 1; min-height: 0;
+        display: flex; flex-direction: column;
+      }
+      body.stage .phone-seats { display: flex; }
+      body.stage .phone-seats[hidden] { display: none; }
+      body.stage .table { flex: 1; min-height: 0; }
+      body.stage .seat {
+        height: 100%; min-height: 0; padding: 6px;
+        display: flex; flex-direction: column;
+      }
+      body.stage .seat[hidden] { display: none; }
+      body.stage .seat header { margin-bottom: 4px; }
+      body.stage .seat h2 { font-size: 14px; }
+      body.stage .letters { margin-bottom: 2px; font-size: 11px; }
+      body.stage .board {
+        flex: 1; min-height: 0; gap: 4px;
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+      }
+      body.stage .cell {
+        min-height: 0; height: 100%; padding: 3px 2px; border-radius: 8px; gap: 1px;
+      }
+      body.stage .cell .tx { font-size: clamp(8px, 2.5vw, 11px); }
+      body.stage .cell.free .tx { font-size: 13px; }
+      body.stage .cell .note, body.stage .cell .lane { font-size: 8px; }
+      body.stage .cell.on::after { border-width: 2px; }
+      body.stage #play > .bar { margin-top: 6px !important; flex: 0 0 auto; }
     }
     @media (prefers-reduced-motion: reduce) {
       .cell.on::after { transform: none; }
@@ -320,6 +399,7 @@
 
     <section id="play" hidden>
       <div class="score" id="score"></div>
+      <div class="phone-seats" id="phoneSeats" hidden role="tablist" aria-label="Cards on this phone"></div>
       <div class="table" id="table"></div>
       <div class="bar" style="margin-top:12px">
         <button class="btn primary" id="newBtn" type="button">New round</button>
@@ -1095,6 +1175,11 @@
     videoScale: 46,
     cardScale: 100
   };
+  var phoneSeat = 0;
+
+  function isPhoneLayout() {
+    return window.matchMedia("(max-width: 720px)").matches;
+  }
 
   function youtubeId(raw) {
     var s = String(raw || "").replace(/\u00a0/g, " ").trim();
@@ -1686,6 +1771,38 @@
     paintWatch();
   }
 
+  function paintPhoneSeats() {
+    var host = $("phoneSeats");
+    if (!host) return;
+    var phone = isPhoneLayout() && state.playing && state.seats > 1;
+    host.hidden = !phone;
+    host.innerHTML = "";
+    if (phoneSeat >= state.seats) phoneSeat = 0;
+    var seat;
+    if (phone) {
+      for (seat = 0; seat < state.seats; seat++) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "tab");
+        btn.style.setProperty("--seat", SEAT_COLORS[seat]);
+        btn.textContent = state.players[seat].name;
+        btn.classList.toggle("sel", seat === phoneSeat);
+        btn.setAttribute("aria-selected", seat === phoneSeat ? "true" : "false");
+        btn.addEventListener("click", function (picked) {
+          return function () {
+            phoneSeat = picked;
+            paintPlay();
+          };
+        }(seat));
+        host.appendChild(btn);
+      }
+    }
+    document.querySelectorAll("#table .seat").forEach(function (panel) {
+      var idx = Number(panel.dataset.seat);
+      panel.hidden = phone && idx !== phoneSeat;
+    });
+  }
+
   function paintPlay() {
     var g = currentGenre();
     var table = $("table");
@@ -1722,6 +1839,7 @@
     $("meta").textContent = g.name + " · round " + state.round + " · " + mode +
       " · " + state.seats + " player" + (state.seats === 1 ? "" : "s") + " on this screen";
     if (state.players[0].board) $("sampleCode").textContent = formatCode(g, state.players[0].board.seed);
+    paintPhoneSeats();
     paintSetup();
   }
 
@@ -1829,6 +1947,9 @@
     $("stageBtn").addEventListener("click", function () {
       if (!state.playing) startRound("daily", true);
       else showPlay();
+    });
+    window.addEventListener("resize", function () {
+      if (state.playing) paintPhoneSeats();
     });
     $("fullBtn").addEventListener("click", toggleFull);
     $("printBtn").addEventListener("click", doPrint);
